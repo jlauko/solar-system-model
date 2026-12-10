@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Solar system model</title>
-<meta name="claude:search" content="An interactive 3D model of the solar system that shows the Sun, the eight planets, five dwarf planets and nine well known comets at their computed positions for any date. Drag to rotate, flip to view from below, scroll or pinch to zoom, and step or play time forward and back. Dark starfield look like a planetarium or orrery, with orbit lines, labels and a details panel for each body.">
+<meta name="claude:search" content="An interactive 3D model of the solar system that shows the Sun, the eight planets, five dwarf planets, nine well known comets, and 25 spacecraft and space telescopes at their computed positions for any date. Drag to rotate, flip to view from below, scroll or pinch to zoom, and step or play time forward and back. Dark starfield look like a planetarium or orrery, with orbit lines, labels and a details panel for each body.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
    PICTURE: the full-bleed 3D scene, orbits as fine lines, bodies as glowing points.
    COLOUR and TYPE: deep space #04060c, starlight ink, sun amber accent, icy cyan comets; Jost.
    LAYOUT: scene fills the screen; date top left, details right, time bar bottom; stacks below 700px. */
-:root{color-scheme:dark;--bg:#04060c;--panel:rgba(10,14,26,.82);--line:rgba(160,180,220,.18);--ink:#e7ecf6;--dim:#94a0b8;--sun:#ffb547;--comet:#7fd8ff;--dwarf:#c9b8ff}
+:root{color-scheme:dark;--bg:#04060c;--panel:rgba(10,14,26,.82);--line:rgba(160,180,220,.18);--ink:#e7ecf6;--dim:#94a0b8;--sun:#ffb547;--comet:#7fd8ff;--dwarf:#c9b8ff;--probe:#8dffb4;--scope:#ff9bd2}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
 .wrap{position:relative;height:100vh;height:100dvh;min-height:560px;overflow:hidden}
@@ -21,7 +21,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,syst
 .stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;font-size:13px;white-space:nowrap;color:var(--ink);opacity:.85;text-shadow:0 0 4px #000,0 0 2px #000;transform:translate(-50%,-50%)}
-.lb.dwarf{color:var(--dwarf)}.lb.comet{color:var(--comet)}.lb.sel{opacity:1;font-weight:600}
+.lb.dwarf{color:var(--dwarf)}.lb.comet{color:var(--comet)}.lb.probe{color:var(--probe);font-size:12px}.lb.telescope{color:var(--scope);font-size:12px}.lb.sel{opacity:1;font-weight:600}
 .lb.ring{color:var(--dim);font-size:13px;opacity:.6}
 .head{position:absolute;left:clamp(14px,2.5vw,28px);top:clamp(12px,2vw,24px);pointer-events:none}
 .head h1{margin:0;font-size:15px;font-weight:500;color:var(--dim);letter-spacing:.02em}
@@ -72,6 +72,8 @@ select option{background:#0b1020}
    <button id="tPlanets" aria-pressed="true">Planets</button>
    <button id="tDwarfs" aria-pressed="true">Dwarf planets</button>
    <button id="tComets" aria-pressed="true">Comets</button>
+   <button id="tProbes" aria-pressed="true" title="Spacecraft exploring the solar system">Probes</button>
+   <button id="tScopes" aria-pressed="true" title="Space telescopes near Earth">Telescopes</button>
    <button id="tOrbits" aria-pressed="true">Orbits</button>
    <button id="tLabels" aria-pressed="true">Labels</button>
    <button id="tScale" aria-pressed="false" title="Show true distances instead of square-root compressed ones">True distances</button>
@@ -97,6 +99,8 @@ select option{background:#0b1020}
   <li>Dwarf planets and comets use one set of osculating elements each from the <a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html">JPL Small-Body Database</a>, fetched December 2026, moved forward as a simple two-body orbit. Pulls from Jupiter and the other planets, and comet outgassing, are ignored, so comet positions far from each element set's epoch (Halley's is from 1966, Hale-Bopp's is 2022) can be off by a lot, and a perihelion date can drift by days to weeks.</li>
   <li>Body sizes are not to scale; every body is drawn as a point you can see. Distances are square-root compressed by default so the inner planets and Eris fit on one screen; switch on "True distances" for real proportions.</li>
   <li>Comet tails are drawn pointing away from the Sun, with a length chosen only to look right. Very long orbits (Hale-Bopp, Hyakutake, NEOWISE) are drawn only within 120 AU of the Sun.</li>
+  <li>Spacecraft and space telescopes use daily positions from <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>, refreshed monthly and smoothly interpolated in between. Each one appears only for the dates Horizons covers (launch to end of mission, or to a predicted path for silent probes such as Pioneer and Voyager). Each probe's full path is drawn as a faint line.</li>
+  <li>Telescopes at the Sun-Earth L1 and L2 points sit only about 0.01 AU from Earth, so anything within 0.2 AU of Earth is drawn about six times farther from Earth than it really is, to keep it apart from Earth. Zoom in on Earth to see them. Hubble orbits Earth itself and is too close to show.</li>
   <li>The reference plane is the ecliptic of J2000; "up" is ecliptic north. Time is treated as UTC, ignoring the roughly one minute difference from the time scale JPL uses.</li>
  </ul>
 </section>
@@ -143,6 +147,14 @@ function posAU(b,jd){const o=elems(b,jd),E=solveE(o.M,o.e);return rot(o.a*(Math.
 function orbitAU(b,jd,lim=120,N=400){const o=elems(b,jd),p=o.a*(1-o.e*o.e),Q=o.a*(1+o.e);let nm=Math.PI,closed=true;
  if(Q>lim){nm=Math.acos(Math.max(-1,Math.min(1,(p/lim-1)/o.e)));closed=false}const pts=[];
  for(let k=0;k<=N;k++){const nu=-nm+2*nm*k/N,r=p/(1+o.e*Math.cos(nu));pts.push(rot(r*Math.cos(nu),r*Math.sin(nu),o.i,o.om,o.w))}return{pts,closed}}
+// spacecraft from data/probes.json (velocities moved to c.vs on load): cubic Hermite between samples (position + velocity)
+function craftState(c,jd){const d=c.d,n=d.length,t=jd-c.t0;if(t<0||t>d[n-1])return null;
+ let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(d[m]<=t)lo=m;else hi=m}
+ if(lo===hi||t===d[lo]){const k=lo*3;return{p:c.p.slice(k,k+3),v:c.vs.slice(k,k+3)}}
+ const h=d[hi]-d[lo],s=(t-d[lo])/h,s2=s*s,s3=s2*s,a=lo*3,b=hi*3,p=[],v=[];
+ const h00=2*s3-3*s2+1,h10=s3-2*s2+s,h01=-2*s3+3*s2,h11=s3-s2;
+ for(let k=0;k<3;k++){p.push(h00*c.p[a+k]+h10*h*c.vs[a+k]+h01*c.p[b+k]+h11*h*c.vs[b+k]);v.push(c.vs[a+k]+(c.vs[b+k]-c.vs[a+k])*s)}
+ return{p,v}}
 const BODIES=[...PLANETS.map(([name,color,el0,el1])=>({name,kind:'planet',color,el0,el1})),
  ...SMALL.map(([name,kind,a,e,i,om,w,tp,ep,full])=>({name,kind,a,e,i,om,w,tp,ep,full:full||name,color:kind==='comet'?'#7fd8ff':'#c9b8ff'}))];
 </script>
@@ -158,10 +170,18 @@ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(
 stage.prepend(renderer.domElement);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,1,0.05,40000);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=0.5;controls.maxDistance=9000;
-let trueScale=false,show={planet:true,dwarf:true,comet:true,orbits:true,labels:true},sel=null,follow=null;
+let trueScale=false,show={planet:true,dwarf:true,comet:true,probe:true,telescope:true,orbits:true,labels:true},sel=null,follow=null;
 let jd=toJD(Date.now()),play=0;
 // distance mapping: 10 units per AU, or 10*sqrt(r) when compressed
 function T(v){const r=Math.hypot(v[0],v[1],v[2]);const s=trueScale?10:(r>0?10/Math.sqrt(r):0);return new THREE.Vector3(v[0]*s,v[2]*s,-v[1]*s)}
+// spacecraft near Earth: stretch their offset from Earth so L1/L2 telescopes don't sit on top of it
+const NEAR_IN=0.05,NEAR_OUT=0.2,NEAR_K=60;
+function TC(v,e){const n=T(v),dx=v[0]-e[0],dy=v[1]-e[1],dz=v[2]-e[2],dd=Math.hypot(dx,dy,dz);if(dd>=NEAR_OUT)return n;
+ const w=dd<=NEAR_IN?1:(NEAR_OUT-dd)/(NEAR_OUT-NEAR_IN),f=w*w*(3-2*w),near=T(e).add(new THREE.Vector3(dx*NEAR_K,dz*NEAR_K,-dy*NEAR_K));return n.lerp(near,f)}
+function diamond(color,size){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+ g.fillStyle=color;g.shadowColor=color;g.shadowBlur=10;g.beginPath();g.moveTo(32,10);g.lineTo(52,32);g.lineTo(32,54);g.lineTo(12,32);g.closePath();g.fill();
+ g.shadowBlur=0;g.fillStyle='#fff';g.beginPath();g.moveTo(32,24);g.lineTo(40,32);g.lineTo(32,40);g.lineTo(24,32);g.closePath();g.fill();
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),sizeAttenuation:false,depthWrite:false,transparent:true}));s.scale.set(size,size,1);return s}
 function glow(color,size,ring){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);
  gr.addColorStop(0,'#fff');gr.addColorStop(0.18,color);gr.addColorStop(0.45,color+'55');gr.addColorStop(1,color+'00');g.fillStyle=gr;g.fillRect(0,0,128,128);
  if(ring){g.strokeStyle=color+'cc';g.lineWidth=5;g.beginPath();g.ellipse(64,64,52,16,-0.35,0,Math.PI*2);g.stroke()}
@@ -182,13 +202,32 @@ const sunLabel=mkLabel('Sun','');
 for(const b of BODIES){b.sprite=glow(b.color,b.kind==='planet'?(b.name==='Jupiter'||b.name==='Saturn'?0.05:0.035):0.026,b.name==='Saturn');scene.add(b.sprite);
  b.label=mkLabel(b.name,b.kind==='planet'?'':b.kind);
  if(b.kind==='comet'){b.tail=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xbfeaff,transparent:true,opacity:0.7}));scene.add(b.tail)}}
+const CRAFT=[],COLORS={probe:'#8dffb4',telescope:'#ff9bd2'};let craftFetched='',craftErr='';
+// telescopes hug Earth's orbit, so only probes get a drawn path
+function buildPath(c){if(c.path)scene.remove(c.path);if(c.kind!=='probe')return;const n=c.d.length,pts=[];
+ for(let k=0;k<n;k++){const v=[c.p[3*k],c.p[3*k+1],c.p[3*k+2]];pts.push(TC(v,posAU(BODIES[2],c.t0+c.d[k])))}
+ c.path=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:new THREE.Color(c.color),transparent:true,opacity:0.3,depthWrite:false}));scene.add(c.path)}
 function buildOrbits(){for(const b of BODIES){if(b.orbit)scene.remove(b.orbit);const o=orbitAU(b,jd);b.orbitJD=jd;
- b.orbit=lineFrom(o.pts,new THREE.Color(b.color),b.kind==='planet'?0.38:0.28,o.closed);scene.add(b.orbit)}buildRings()}
+ b.orbit=lineFrom(o.pts,new THREE.Color(b.color),b.kind==='planet'?0.38:0.28,o.closed);scene.add(b.orbit)}CRAFT.forEach(buildPath);buildRings()}
+fetch('data/probes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{craftFetched=data.fetched||'';
+ for(const c of data.craft){c.vs=c.v;c.v=null;c.color=COLORS[c.kind]||COLORS.probe;c.sprite=diamond(c.color,0.03);c.sprite.visible=false;scene.add(c.sprite);
+  c.label=mkLabel(c.name.replace(' Space Telescope',''),c.kind);c.label.style.display='none';CRAFT.push(c);buildPath(c)}
+ update();info()}).catch(e=>{craftErr='Spacecraft positions could not be loaded.';info()});
 const fmtDate=ms=>new Date(ms).toLocaleDateString(undefined,{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
 const isoDate=ms=>new Date(ms).toISOString().slice(0,10);
 const f2=(x,d=2)=>x.toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d});
+const AUKM=149597870.7;
+const near=au=>au<0.1?Math.round(au*AUKM).toLocaleString()+' km':f2(au)+' AU';
+function craftInfo(c){const span=`${fmtDate(fromJD(c.t0))} to ${fmtDate(fromJD(c.t0+c.d[c.d.length-1]))}`;let rows;
+ if(c.pos){const p=c.pos,ea=BODIES[2].pos;rows=[['From the Sun',f2(Math.hypot(...p))+' AU'],['From Earth',near(Math.hypot(p[0]-ea[0],p[1]-ea[1],p[2]-ea[2]))],
+  ['Speed around the Sun',f2(Math.hypot(...c.vel)*AUKM/86400,1)+' km/s']]}
+ return`<h2>${c.name}</h2><div class="kind">${c.kind==='probe'?'Spacecraft':'Space telescope'}</div><p class="src" style="color:var(--ink)">${c.note}.</p>
+ ${rows?`<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:`<p class="src">No position for this date. Path data runs from ${span}.</p>`}
+ <p class="src">JPL Horizons, fetched ${craftFetched}. Path data ${span}, interpolated between daily samples.</p>`}
 function info(){const el=$('info');let h;
- if(!sel){h=`<h2>The solar system</h2><div class="kind">${BODIES.filter(b=>b.kind==='planet').length} planets, ${BODIES.filter(b=>b.kind==='dwarf').length} dwarf planets, ${BODIES.filter(b=>b.kind==='comet').length} comets</div><p class="src">Click any body for its distance, orbit and next perihelion. Comet tails show when a comet is within 5 AU of the Sun.</p>`}
+ if(!sel){const np=CRAFT.filter(c=>c.kind==='probe').length,nt=CRAFT.length-np;
+  h=`<h2>The solar system</h2><div class="kind">${BODIES.filter(b=>b.kind==='planet').length} planets, ${BODIES.filter(b=>b.kind==='dwarf').length} dwarf planets, ${BODIES.filter(b=>b.kind==='comet').length} comets${CRAFT.length?`, ${np} probe${np===1?'':'s'}, ${nt} space telescope${nt===1?'':'s'}`:''}</div><p class="src">Click any body for its distance, orbit and next perihelion. Comet tails show when a comet is within 5 AU of the Sun.${CRAFT.length?` Spacecraft show only on dates they were flying, ${CRAFT.filter(c=>c.v).length} of them on this date.`:''}${craftErr?' '+craftErr:''}</p>`}
+ else if(sel.d){h=craftInfo(sel)+`<div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===sel}">${follow===sel?'Following':'Follow'}</button><button id="clr">Clear</button></div>`}
  else{const b=sel,p=b.pos,r=Math.hypot(...p),ea=BODIES[2].pos,de=Math.hypot(p[0]-ea[0],p[1]-ea[1],p[2]-ea[2]),o=elems(b,jd);
   const Mdeg=((o.M/DEG)%360+360)%360,next=jd+(360-Mdeg)/o.n,per=Math.pow(o.a,1.5);
   const kind=b.kind==='planet'?'Planet':b.kind==='dwarf'?'Dwarf planet':'Comet, '+b.full;
@@ -196,7 +235,8 @@ function info(){const el=$('info');let h;
    ['Perihelion',f2(o.a*(1-o.e))+' AU'],['Aphelion',f2(o.a*(1+o.e),o.a>100?0:2)+' AU'],['Eccentricity',f2(o.e,3)],['Inclination',f2(o.i/DEG,1)+'°'],
    ['Next perihelion',Math.abs(next-jd)/365.25>3000?'beyond year 5000':fmtDate(fromJD(next))]].filter(Boolean);
   const src=b.kind==='planet'?'JPL approximate planet elements, valid 1800 to 2050.':`JPL SBDB elements, epoch ${isoDate(fromJD(b.ep))}. Two-body orbit, planetary pulls ignored.`;
-  h=`<h2>${b.name}</h2><div class="kind">${kind}</div><dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="src">${src}</p>
+  const extra=b.name==='Earth'&&CRAFT.length?'<p class="src">Hubble orbits Earth too closely to show here. Telescopes at L1 and L2 appear beside Earth when you zoom in.</p>':'';
+  h=`<h2>${b.name}</h2><div class="kind">${kind}</div><dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="src">${src}</p>${extra}
   <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===b}">${follow===b?'Following':'Follow'}</button><button id="clr">Clear</button></div>`}
  el.innerHTML=h;if(sel){$('fol').onclick=()=>{follow=follow===sel?null:sel;if(!follow)controls.target.set(0,0,0);info()};$('clr').onclick=()=>{sel=null;follow=null;controls.target.set(0,0,0);info()}}}
 let lastInfo=0;
@@ -206,6 +246,9 @@ function update(){const yr=new Date(fromJD(jd)).getUTCFullYear();
   if(b.orbit)b.orbit.visible=on&&show.orbits;
   if(b.tail){const r=Math.hypot(...b.pos),L=r<5?Math.min(1.2,0.6/r):0;const u=b.pos.map(x=>x/r),end=T(b.pos.map((x,k)=>x+u[k]*L*(trueScale?1:Math.sqrt(r))));
    b.tail.geometry.setFromPoints([v,end]);b.tail.visible=on&&L>0}}
+ const ea=BODIES[2].pos;
+ for(const c of CRAFT){const st=craftState(c,jd);c.pos=st&&st.p;c.vel=st&&st.v;const on=show[c.kind];
+  if(st){c.v=TC(st.p,ea);c.sprite.position.copy(c.v)}else c.v=null;c.sprite.visible=on&&!!st;if(c.path)c.path.visible=on&&show.orbits}
  // planet elements drift slowly: rebuild orbits when far from the last build
  if(Math.abs(jd-(BODIES[0].orbitJD||jd))>3650)buildOrbits();
  $('dateBig').textContent=fmtDate(fromJD(jd));$('dIn').value=isoDate(fromJD(jd));
@@ -218,7 +261,7 @@ $('dIn').onchange=e=>{const [y,m,d]=e.target.value.split('-').map(Number);if(y)s
 function setPlay(p){play=play===p?0:p;$('pFwd').setAttribute('aria-pressed',play>0);$('pRev').setAttribute('aria-pressed',play<0)}
 $('pFwd').onclick=()=>setPlay(1);$('pRev').onclick=()=>setPlay(-1);
 const tog=(id,key,fn)=>$(id).onclick=e=>{show[key]=!show[key];e.currentTarget.setAttribute('aria-pressed',show[key]);fn&&fn();update()};
-tog('tPlanets','planet');tog('tDwarfs','dwarf');tog('tComets','comet');tog('tOrbits','orbits',()=>ringObjs.forEach(o=>o.visible=show.orbits));tog('tLabels','labels');
+tog('tPlanets','planet');tog('tDwarfs','dwarf');tog('tComets','comet');tog('tProbes','probe');tog('tScopes','telescope');tog('tOrbits','orbits',()=>ringObjs.forEach(o=>o.visible=show.orbits));tog('tLabels','labels');
 $('tScale').onclick=e=>{trueScale=!trueScale;e.currentTarget.setAttribute('aria-pressed',trueScale);buildOrbits();update();
  const d=camera.position.length();camera.position.multiplyScalar(trueScale?Math.min(8,9000/d):0.15);if(!trueScale&&camera.position.length()<20)camera.position.setLength(140)};
 function view(dir){follow=null;controls.target.set(0,0,0);const d=Math.max(30,camera.position.length());camera.position.copy(dir).setLength(d);camera.up.set(0,1,0);controls.update()}
@@ -228,7 +271,7 @@ $('vFlip').onclick=()=>{const p=camera.position.clone().sub(controls.target);p.y
 $('vReset').onclick=home;
 // picking: nearest label within 22px
 function pick(ev){const r=renderer.domElement.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=22;
- for(const b of BODIES){if(!show[b.kind]||b.sx==null)continue;const d=Math.hypot(b.sx-x,b.sy-y);if(d<bd){bd=d;best=b}}return best}
+ for(const b of [...BODIES,...CRAFT]){if(!show[b.kind]||b.sx==null)continue;const d=Math.hypot(b.sx-x,b.sy-y);if(d<bd){bd=d;best=b}}return best}
 let down=null;renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 renderer.domElement.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){const b=pick(e);sel=b;if(!b){follow=null;controls.target.set(0,0,0)}else if(follow)follow=b;info()}down=null});
 renderer.domElement.addEventListener('dblclick',e=>{const b=pick(e);if(b){sel=b;follow=b;info()}});
@@ -240,10 +283,11 @@ function place(el,v,w,h,vis){if(!vis){el.style.display='none';return null}tmp.co
 let last=performance.now();
 function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
  if(play){setJD(jd+play*dt*Number($('spd').value));if(jd<=toJD(Date.UTC(1600,0,1))||jd>=toJD(Date.UTC(2400,11,31)))setPlay(0)}
- if(follow){const d=follow.v.clone().sub(controls.target);controls.target.add(d);camera.position.add(d)}
+ if(follow&&follow.v){const d=follow.v.clone().sub(controls.target);controls.target.add(d);camera.position.add(d)}
  controls.update();renderer.render(scene,camera);
  const w=stage.clientWidth,h=stage.clientHeight;
  for(const b of BODIES){const p=place(b.label,b.v,w,h,show[b.kind]);b.sx=p?p[0]:null;b.sy=p?p[1]:null;if(p&&!show.labels&&b!==sel)b.label.style.display='none';b.label.classList.toggle('sel',b===sel)}
+ for(const c of CRAFT){const p=c.v&&place(c.label,c.v,w,h,show[c.kind]);if(!p)c.label.style.display='none';c.sx=p?p[0]:null;c.sy=p?p[1]:null;if(p&&!show.labels&&c!==sel)c.label.style.display='none';c.label.classList.toggle('sel',c===sel)}
  place(sunLabel,sun.position,w,h,show.labels);
  RINGS.forEach((r,k)=>place(ringLabels[k],T([r*Math.SQRT1_2,-r*Math.SQRT1_2,0]),w,h,show.labels&&show.orbits&&(trueScale?r<=100:true)));
  requestAnimationFrame(frame)}
