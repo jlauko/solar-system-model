@@ -2,6 +2,8 @@
 
 A browser-based, interactive 3D model of the solar system. It shows the planets, dwarf planets, well-known comets, major moons, the Kuiper belt and spacecraft at their positions for a chosen date. You can rotate, flip and zoom the view. A scale switch zooms out to the star systems within 25 light-years and the Oort cloud ("Nearest stars"), and to the Milky Way and the Local Group ("Galaxy").
 
+"Your sky" draws a cone from Earth over the part of the sky you can see from a latitude and longitude you enter (or your browser's location), at the model's date and your local time, and lists what is in it. The location is stored only in the browser's local storage.
+
 ## Run it
 
 Open `index.html` in any modern browser, or visit https://jlauko.github.io/solar-system-model/. No build step is needed; Three.js is loaded from a CDN.

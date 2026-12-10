@@ -27,6 +27,11 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,syst
 .lb.spin{color:#ffe2a8;font-size:12px;opacity:.9}
 .lb.gc{color:#ffcf6b;font-size:13px;opacity:.9}
 .lb.belt{color:#cdb99a;font-size:13px;opacity:.7;font-style:italic}
+.lb.sky{color:#9fd4ff;font-size:12px;opacity:.75}
+.sky{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:14px}
+.sky h3{margin:0 0 6px;font-size:15px;font-weight:600}.sky .row{display:flex;gap:6px;margin-bottom:6px}.sky label{flex:1;font-size:13px;color:var(--dim)}.sky label input{display:block;width:100%;margin-top:2px}
+.sky ul{list-style:none;padding:0;margin:4px 0 8px;font-variant-numeric:tabular-nums}.sky li{display:flex;justify-content:space-between;gap:8px}.sky li span{color:var(--dim);white-space:nowrap}
+input[type=time]{font-size:16px;color-scheme:dark}
 .lb.helio{color:var(--comet);font-size:13px;opacity:.55}
 .lb.star{font-size:13px;opacity:.9}.lb.arm{color:#9fb6e0;font-size:12px;opacity:.55;font-style:italic}.lb.star.dim{font-size:12px;opacity:.6}
 .mode{display:flex;gap:4px;margin-bottom:14px;padding:3px;border:1px solid var(--line);border-radius:11px}
@@ -97,8 +102,16 @@ select option{background:#0b1020}
    <button id="tKuiper" aria-pressed="true" title="The belt of icy bodies beyond Neptune">Kuiper belt</button>
    <button id="tOrbits" aria-pressed="true">Orbits</button>
    <button id="tLabels" aria-pressed="true">Labels</button>
+   <button id="tSky" aria-pressed="false" title="A cone from Earth over the part of the sky you can see from where you are">Your sky</button>
    <button id="tScale" aria-pressed="false" title="Show true distances instead of square-root compressed ones">True distances</button>
   </div>
+ <div class="sky" id="skyBox" hidden>
+  <h3>Your sky</h3>
+  <div class="row"><label>Latitude<input id="lat" inputmode="decimal" placeholder="e.g. 51.48" aria-describedby="locHelp"></label><label>Longitude<input id="lon" inputmode="decimal" placeholder="e.g. -0.01" aria-describedby="locHelp"></label></div>
+  <div class="row"><button id="geo" style="flex:1">Use my location</button></div>
+  <p class="src" id="locHelp">Degrees; south and west are negative. Saved only in this browser. The time below the date is your device's local time.</p>
+  <div id="skyNow"></div>
+ </div>
   <div class="tg" id="starTg" hidden>
    <button id="sOort" aria-pressed="true" title="The Oort cloud of comets around the Sun (its size is estimated)">Oort cloud</button>
    <button id="sGrid" aria-pressed="true" title="Distance rings in the plane of Earth's orbit, and a line from each star down to it">Rings and stems</button>
@@ -119,11 +132,11 @@ select option{background:#0b1020}
  </aside>
  <div class="bar" id="bar">
   <div class="grp"><button id="bY" title="Back one year">−1y</button><button id="bM" title="Back one month">−1m</button><button id="bD" title="Back one day">−1d</button></div>
-  <input type="date" id="dIn" aria-label="Date" min="1600-01-01" max="2400-12-31">
+  <input type="date" id="dIn" aria-label="Date" min="1600-01-01" max="2400-12-31"><input type="time" id="tIn" aria-label="Local time" hidden>
   <div class="grp"><button id="fD" title="Forward one day">+1d</button><button id="fM" title="Forward one month">+1m</button><button id="fY" title="Forward one year">+1y</button></div>
   <span class="sep"></span>
   <div class="grp"><button id="pRev" aria-pressed="false" title="Play backward">◀</button><button id="pFwd" aria-pressed="false" title="Play forward">▶</button>
-  <select id="spd" aria-label="Playback speed"><option value="1">1 day/s</option><option value="7">1 week/s</option><option value="30.44" selected>1 month/s</option><option value="365.25">1 year/s</option><option value="3652.5">10 years/s</option></select></div>
+  <select id="spd" aria-label="Playback speed"><option value="0.0416667">1 hour/s</option><option value="1">1 day/s</option><option value="7">1 week/s</option><option value="30.44" selected>1 month/s</option><option value="365.25">1 year/s</option><option value="3652.5">10 years/s</option></select></div>
   <button id="today">Today</button>
  </div>
 </main>
@@ -143,6 +156,7 @@ select option{background:#0b1020}
   <li>The Stars view's inset shows where Voyager 1 and 2 and Pioneer 10 and 11 will be over the next 150 years. It follows JPL Horizons' predicted paths while they last (to about 2059) and then moves each probe on from its last predicted state under the Sun's pull alone. At these distances nothing else changes their paths noticeably, so the positions should be good to a fraction of an AU. They are drawn at an AU scale because in 150 years even Voyager 1 gets only about 0.01 light-years from the Sun.</li>
   <li>The Galaxy view's Milky Way is an illustration, since we can only map it from inside: a bar, four main spiral arms (Norma and Outer, Scutum-Centaurus, Sagittarius-Carina, Perseus) and the Orion Spur, drawn from current maps whose details are still debated. The Sun is placed 26,700 light-years from the centre, as measured by the GRAVITY instrument in 2019. The named nebulae, clusters and galaxies are at their real directions and distances (galaxy distances from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_nearest_galaxies">List of nearest galaxies</a>); the shapes and tilts drawn for Andromeda and Triangulum are only roughly right.</li>
   <li>The Galaxy view also shows all 110 Messier objects at their real directions and distances (from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_Messier_objects">List of Messier objects</a>, using the middle of each distance range). Galaxies beyond the Local Group, 10 to 80 million light-years away, are drawn 3.8 million light-years out, just beyond the Local Group, in their true direction so they stay in view. None is within 25 light-years, so the Stars view has none.</li>
+  <li>"Your sky" draws a cone from Earth over the part of the sky more than 10° above the horizon at the latitude and longitude you enter, for the model's date and your device's local time, so it turns with Earth as time runs (try 1 hour/s). Lower than 10°, hills, trees and haze usually hide the view. The cone is light blue while the Sun is up and violet at night; with compressed distances its straight sides look curved. Sidereal time uses the standard IAU formula with precession undone in longitude only; refraction, and the Moon's small shift from where you stand on Earth, are ignored, so altitudes are good to about a degree. Your location is saved only in your browser and is never sent anywhere.</li>
   <li>The reference plane is the ecliptic of J2000; "up" is ecliptic north. Time is treated as UTC, ignoring the roughly one minute difference from the time scale JPL uses.</li>
  </ul>
 </section>
@@ -185,6 +199,16 @@ function rot(x,y,i,om,w){const cw=Math.cos(w),sw=Math.sin(w),co=Math.cos(om),so=
 function elems(b,jd){if(b.kind==='planet'){const T=(jd-2451545)/36525,v=b.el0.map((x,k)=>x+b.el1[k]*T);
   return{a:v[0],e:v[1],i:v[2]*DEG,om:v[5]*DEG,w:(v[4]-v[5])*DEG,M:(v[3]-v[4])*DEG,n:b.el1[3]/36525}}
  const n=KDEG/Math.pow(b.a,1.5);return{a:b.a,e:b.e,i:b.i*DEG,om:b.om*DEG,w:b.w*DEG,M:n*(jd-b.tp)*DEG,n}}
+// Observer's local frame at latitude/longitude (degrees, north and east positive) as unit vectors in the J2000 ecliptic frame:
+// zenith, north and east. Sidereal time from the IAU 1982 formula; precession is undone in longitude only; refraction is ignored.
+function skyFrame(jd,lat,lon){const T=(jd-2451545)/36525,eps=(23.4392911-0.0130042*T)*DEG,p=-1.396971*T*DEG,cp=Math.cos(p),sp=Math.sin(p);
+ const lst=((280.46061837+360.98564736629*(jd-2451545)+lon)%360)*DEG,la=lat*DEG,ce=Math.cos(eps),se=Math.sin(eps);
+ const toE=v=>{const x=v[0],y=ce*v[1]+se*v[2],z=-se*v[1]+ce*v[2];return[cp*x-sp*y,sp*x+cp*y,z]};
+ const z=toE([Math.cos(la)*Math.cos(lst),Math.cos(la)*Math.sin(lst),Math.sin(la)]),n=toE([-Math.sin(la)*Math.cos(lst),-Math.sin(la)*Math.sin(lst),Math.cos(la)]);
+ return{z,n,e:[n[1]*z[2]-n[2]*z[1],n[2]*z[0]-n[0]*z[2],n[0]*z[1]-n[1]*z[0]]}}
+// altitude above the horizon and azimuth (from north through east), in degrees, of direction d seen in frame f
+function altAz(d,f){const r=Math.hypot(d[0],d[1],d[2]),dot=a=>(a[0]*d[0]+a[1]*d[1]+a[2]*d[2])/r;
+ return{alt:Math.asin(Math.max(-1,Math.min(1,dot(f.z))))/DEG,az:(Math.atan2(dot(f.e),dot(f.n))/DEG+360)%360}}
 function posAU(b,jd){const o=elems(b,jd),E=solveE(o.M,o.e);return rot(o.a*(Math.cos(E)-o.e),o.a*Math.sqrt(1-o.e*o.e)*Math.sin(E),o.i,o.om,o.w)}
 function orbitAU(b,jd,lim=120,N=400){const o=elems(b,jd),p=o.a*(1-o.e*o.e),Q=o.a*(1+o.e);let nm=Math.PI,closed=true;
  if(Q>lim){nm=Math.acos(Math.max(-1,Math.min(1,(p/lim-1)/o.e)));closed=false}const pts=[];
@@ -686,7 +710,7 @@ const AUKM=149597870.7;
 const near=au=>au<0.1?Math.round(au*AUKM).toLocaleString()+' km':f2(au)+' AU';
 function craftInfo(c){const span=`${fmtDate(fromJD(c.t0))} to ${fmtDate(fromJD(c.t0+c.d[c.d.length-1]))}`;let rows;
  if(c.pos){const p=c.pos,ea=BODIES[2].pos;rows=[['From the Sun',f2(Math.hypot(...p))+' AU'],['From Earth',near(Math.hypot(p[0]-ea[0],p[1]-ea[1],p[2]-ea[2]))],
-  ['Speed around the Sun',f2(Math.hypot(...c.vel)*AUKM/86400,1)+' km/s']]}
+  ['Speed around the Sun',f2(Math.hypot(...c.vel)*AUKM/86400,1)+' km/s'],skyFr?['In your sky',skyText([p[0]-ea[0],p[1]-ea[1],p[2]-ea[2]])]:null].filter(Boolean)}
  return`<h2>${c.name}</h2><div class="kind">${c.kind==='probe'?'Spacecraft':'Space telescope'}</div><p class="src" style="color:var(--ink)">${c.note}.</p>
  ${rows?`<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:`<p class="src">No position for this date. Path data runs from ${span}.</p>`}
  <p class="src">JPL Horizons, fetched ${craftFetched}. Path data ${span}, interpolated between daily samples.</p>`}
@@ -696,12 +720,12 @@ function info(){const el=$('info');let h;
   h=`<h2>The solar system</h2><div class="kind">${BODIES.filter(b=>b.kind==='planet').length} planets, ${BODIES.filter(b=>b.kind==='dwarf').length} dwarf planets, ${BODIES.filter(b=>b.kind==='comet').length} comets, ${MOONS.length} moons${CRAFT.length?`, ${np} probe${np===1?'':'s'}, ${nt} space telescope${nt===1?'':'s'}`:''}</div><p class="src">Click any body for its distance, orbit and next perihelion. Comet tails show when a comet is within 5 AU of the Sun.${CRAFT.length?` Spacecraft show only on dates they were flying, ${CRAFT.filter(c=>c.v).length} of them on this date. Click a probe to see its path.`:''}${craftErr?' '+craftErr:''}</p>`}
  else if(sel.kind==='probe'||sel.kind==='telescope'){h=craftInfo(sel)+`<div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===sel}">${follow===sel?'Following':'Follow'}</button><button id="clr">Clear</button></div>`}
  else if(sel.kind==='moon'){const m=sel,p=m.rel,d=Math.hypot(...p),o=moonEl(m,jd);
-  h=`<h2>${m.name}</h2><div class="kind">Moon of ${m.host.name}</div><dl><dt>From ${m.host.name}</dt><dd>${Math.round(d).toLocaleString()} km</dd><dt>Average distance</dt><dd>${Math.round(o.a).toLocaleString()} km</dd><dt>Orbital period</dt><dd>${f2(m.P,m.P<2?2:1)} days</dd><dt>Eccentricity</dt><dd>${f2(o.e,3)}</dd>${m.i>90?'<dt>Direction</dt><dd>retrograde</dd>':''}</dl><p class="src">${m.name==='Moon'?'Short lunar series (Meeus), good to about a tenth of a degree.':'JPL Horizons elements for 2027, kept fixed. Good to a few degrees within about ten years of 2027.'} Distances around ${m.host.name} are exaggerated and compressed so the moons are visible.</p>
+  h=`<h2>${m.name}</h2><div class="kind">Moon of ${m.host.name}</div><dl><dt>From ${m.host.name}</dt><dd>${Math.round(d).toLocaleString()} km</dd><dt>Average distance</dt><dd>${Math.round(o.a).toLocaleString()} km</dd><dt>Orbital period</dt><dd>${f2(m.P,m.P<2?2:1)} days</dd>${skyFr&&m.name==='Moon'?`<dt>In your sky</dt><dd>${skyText(p)}</dd>`:''}<dt>Eccentricity</dt><dd>${f2(o.e,3)}</dd>${m.i>90?'<dt>Direction</dt><dd>retrograde</dd>':''}</dl><p class="src">${m.name==='Moon'?'Short lunar series (Meeus), good to about a tenth of a degree.':'JPL Horizons elements for 2027, kept fixed. Good to a few degrees within about ten years of 2027.'} Distances around ${m.host.name} are exaggerated and compressed so the moons are visible.</p>
   <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===m}">${follow===m?'Following':'Follow'}</button><button id="clr">Clear</button></div>`}
  else{const b=sel,p=b.pos,r=Math.hypot(...p),ea=BODIES[2].pos,de=Math.hypot(p[0]-ea[0],p[1]-ea[1],p[2]-ea[2]),o=elems(b,jd);
   const Mdeg=((o.M/DEG)%360+360)%360,next=jd+(360-Mdeg)/o.n,per=Math.pow(o.a,1.5);
   const kind=b.kind==='planet'?'Planet':b.kind==='dwarf'?'Dwarf planet':'Comet, '+b.full;
-  const rows=[['From the Sun',f2(r)+' AU'],b.name!=='Earth'?['From Earth',f2(de)+' AU']:null,['Orbital period',per<2?f2(per*365.25,0)+' days':f2(per,per>100?0:1)+' years'],
+  const rows=[['From the Sun',f2(r)+' AU'],b.name!=='Earth'?['From Earth',f2(de)+' AU']:null,skyFr&&b.name!=='Earth'?['In your sky',skyText([p[0]-ea[0],p[1]-ea[1],p[2]-ea[2]])]:null,['Orbital period',per<2?f2(per*365.25,0)+' days':f2(per,per>100?0:1)+' years'],
    ['Perihelion',f2(o.a*(1-o.e))+' AU'],['Aphelion',f2(o.a*(1+o.e),o.a>100?0:2)+' AU'],['Eccentricity',f2(o.e,3)],['Inclination',f2(o.i/DEG,1)+'°'],
    b.spin?['Rotation',spinText(b)]:null,b.spin?['Axial tilt',b.spin.known?f2(b.spin.tilt,1)+'°':'not well known']:null,
    ['Next perihelion',Math.abs(next-jd)/365.25>3000?'beyond year 5000':fmtDate(fromJD(next))]].filter(Boolean);
@@ -711,6 +735,55 @@ function info(){const el=$('info');let h;
   <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===b}">${follow===b?'Following':'Follow'}</button>${b.moons?'<button id="zm">See moons</button>':''}<button id="clr">Clear</button></div>`}
  el.innerHTML=h;if(sel){$('fol').onclick=()=>{follow=follow===sel?null:sel;if(!follow)controls.target.set(0,0,0);info()};$('clr').onclick=()=>{sel=null;follow=null;controls.target.set(0,0,0);info()};
  if($('zm'))$('zm').onclick=()=>{const b=sel;follow=b;const off=camera.position.clone().sub(controls.target).setLength(b.sys.R*3.2);controls.target.copy(b.v);camera.position.copy(b.v).add(off);info()}}}
+// ---- your sky: a cone from Earth over the part of the sky more than SKY_MIN degrees above the observer's horizon.
+// The location is kept only in this browser's local storage.
+const SKY_MIN=10,SKY_LEN=60,NA=64,NR=28,skyG=new THREE.Group(),skyLabel=mkLabel('Overhead','sky');skyG.visible=false;scene.add(skyG);skyLabel.style.display='none';
+let skyOn=false,skyFr=null,skyDay=true,skyTip=new THREE.Vector3(),lastSky=0,loc=null;
+try{const v=JSON.parse(localStorage.getItem('ssm.location'));if(v&&Math.abs(v.lat)<=90&&Math.abs(v.lon)<=180)loc=v}catch(e){}
+const skyMesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x8fd3ff,transparent:true,opacity:0.07,side:THREE.DoubleSide,depthWrite:false}));
+{const idx=[];for(let a=0;a<NA;a++)for(let k=0;k<NR;k++){const i=a*(NR+1)+k,j=((a+1)%NA)*(NR+1)+k;idx.push(i,j,i+1,j,j+1,i+1)}
+ skyMesh.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(NA*(NR+1)*3),3));skyMesh.geometry.setIndex(idx)}
+const skyLineMat=new THREE.LineBasicMaterial({color:0x8fd3ff,transparent:true,opacity:0.4,depthWrite:false});
+const skyRim=new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(NA*3),3)),skyLineMat);
+const skyEdges=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(4*NR*2*3),3)),skyLineMat);
+const skyAxis=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array((NR+1)*3),3)),new THREE.LineDashedMaterial({color:0x8fd3ff,transparent:true,opacity:0.5,dashSize:1,gapSize:1,depthWrite:false}));
+skyG.add(skyMesh,skyRim,skyEdges,skyAxis);skyG.traverse(o=>{o.renderOrder=2;o.frustumCulled=false});
+const SHORT=['N','NE','E','SE','S','SW','W','NW'],COMPASS=['north','northeast','east','southeast','south','southwest','west','northwest'],compass=az=>COMPASS[Math.round(az/45)%8];
+function skyOf(d){if(!skyFr||!d)return null;return altAz(d,skyFr)}
+function skyText(d){const r=skyOf(d);if(!r)return null;return r.alt<0?Math.round(-r.alt)+'° below the horizon':Math.round(r.alt)+'° up, '+compass(r.az)}
+function drawSky(){const on=skyOn&&!!loc;skyG.visible=on&&mode==='solar';if(!on){skyFr=null;return}
+ const f=skyFr=skyFrame(jd,loc.lat,loc.lon),E=BODIES[2].pos,th=(90-SKY_MIN)*DEG,st=Math.sin(th),ct=Math.cos(th);
+ const at=(u,k)=>{const s=SKY_LEN*(k/NR)*(k/NR);return T([E[0]+u[0]*s,E[1]+u[1]*s,E[2]+u[2]*s])};
+ const pm=skyMesh.geometry.attributes.position,pr=skyRim.geometry.attributes.position,pe=skyEdges.geometry.attributes.position,pa=skyAxis.geometry.attributes.position;let ne=0;
+ for(let a=0;a<NA;a++){const ph=a/NA*Math.PI*2,c=Math.cos(ph)*st,sn=Math.sin(ph)*st,u=[0,1,2].map(i=>c*f.n[i]+sn*f.e[i]+ct*f.z[i]);
+  let prev=null;for(let k=0;k<=NR;k++){const v=at(u,k);pm.setXYZ(a*(NR+1)+k,v.x,v.y,v.z);if(a%(NA/4)===0){if(prev){pe.setXYZ(ne++,prev.x,prev.y,prev.z);pe.setXYZ(ne++,v.x,v.y,v.z)}prev=v}if(k===NR)pr.setXYZ(a,v.x,v.y,v.z)}}
+ for(let k=0;k<=NR;k++){const v=at(f.z,k);pa.setXYZ(k,v.x,v.y,v.z);if(k===NR)skyTip.copy(v)}
+ for(const q of [pm,pr,pe,pa])q.needsUpdate=true;skyMesh.geometry.computeBoundingSphere();skyAxis.computeLineDistances();
+ const sunAlt=altAz(E.map(x=>-x),f).alt;skyDay=sunAlt>-0.833;const col=skyDay?0x8fd3ff:0x9a8cff;skyMesh.material.color.setHex(col);skyLineMat.color.setHex(col);skyAxis.material.color.setHex(col);
+ if(performance.now()-lastSky>250){lastSky=performance.now();skyList(sunAlt)}}
+function skyList(sunAlt){const E=BODIES[2].pos,moon=MOONS.find(m=>m.name==='Moon'),items=[];
+ const add=(name,d,cr)=>{const r=skyOf(d);if(r&&r.alt>SKY_MIN)items.push([name,r,cr])};
+ add('Sun',E.map(x=>-x));if(moon&&moon.rel&&show.moon)add('Moon',moon.rel);
+ for(const b of BODIES)if(b!==BODIES[2]&&show[b.kind])add(b.name,b.pos.map((x,k)=>x-E[k]));
+ for(const c of CRAFT)if(c.pos&&show[c.kind])add(c.name,c.pos.map((x,k)=>x-E[k]),true);
+ items.sort((a,b)=>b[1].alt-a[1].alt);const nat=items.filter(x=>!x[2]),craft=items.filter(x=>x[2]);
+ $('skyNow').innerHTML=`<p class="src" style="color:var(--ink)">${skyDay?'Daytime':sunAlt>-18?'Twilight':'Night'}: the Sun is ${Math.round(Math.abs(sunAlt))}° ${sunAlt>=0?'above':'below'} your horizon. The cone holds everything more than ${SKY_MIN}° up. It is drawn ${skyDay?'light blue by day':'violet at night'}${trueScale?'':', and curves because distances are compressed'}.</p>`+
+  (nat.length?`<div class="src" style="margin:0">In the cone now</div><ul>${nat.map(([n,r])=>`<li>${n}<span>${Math.round(r.alt)}° ${SHORT[Math.round(r.az/45)%8]}</span></li>`).join('')}</ul>`:'<p class="src">No Sun, Moon, planet or comet shown is in the cone.</p>')+
+  (craft.length?`<p class="src">Spacecraft in the cone: ${craft.map(x=>x[0]).join(', ')}.</p>`:'')}
+function skyNoLoc(msg){$('skyNow').innerHTML=`<p class="src" style="color:var(--ink)">${msg||'Enter your latitude and longitude, or use your location, to draw the cone of sky you can see.'}</p>`}
+function setLoc(lat,lon){if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180)){skyNoLoc('Latitude must be between -90 and 90, longitude between -180 and 180.');return}
+ loc={lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100};$('lat').value=loc.lat;$('lon').value=loc.lon;try{localStorage.setItem('ssm.location',JSON.stringify(loc))}catch(e){}lastSky=0;update();if(sel)info()}
+if(loc){$('lat').value=loc.lat;$('lon').value=loc.lon}
+for(const id of ['lat','lon'])$(id).onchange=()=>{const a=parseFloat($('lat').value),b=parseFloat($('lon').value);if(isFinite(a)&&isFinite(b))setLoc(a,b)};
+$('geo').onclick=()=>{if(!navigator.geolocation){skyNoLoc('This browser cannot share its location. Type it in instead.');return}skyNoLoc('Finding your location…');
+ navigator.geolocation.getCurrentPosition(p=>setLoc(p.coords.latitude,p.coords.longitude),()=>skyNoLoc('Your location was not shared. Type your latitude and longitude instead.'),{timeout:15000,maximumAge:864e5})};
+const localTime=()=>{const d=new Date(fromJD(jd));return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const localISO=()=>{const d=new Date(fromJD(jd));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('tIn').onchange=e=>{const [h,m]=e.target.value.split(':').map(Number);if(!isFinite(h))return;const d=new Date(fromJD(jd));d.setHours(h,m||0,0,0);setJD(toJD(d.getTime()))};
+$('tSky').onclick=e=>{skyOn=!skyOn;e.currentTarget.setAttribute('aria-pressed',skyOn);$('skyBox').hidden=!skyOn;$('tIn').hidden=!skyOn;
+ // asked for the daytime sky: when the Sun is down at the model's time, move to midday of the same local date
+ if(skyOn&&loc&&altAz(BODIES[2].pos.map(x=>-x),skyFrame(jd,loc.lat,loc.lon)).alt<0){const d=new Date(fromJD(jd));d.setHours(12,0,0,0);setJD(toJD(d.getTime()))}
+ if(skyOn&&!loc)skyNoLoc();lastSky=0;update();if(sel)info()};
 let lastInfo=0;
 function update(){const yr=new Date(fromJD(jd)).getUTCFullYear();
  for(const b of BODIES){b.pos=posAU(b,jd);const v=T(b.pos);b.sprite.position.copy(v);b.v=v;
@@ -726,18 +799,21 @@ function update(){const yr=new Date(fromJD(jd)).getUTCFullYear();
   if(st){c.v=c.kind==='telescope'?TC(st.p,ea):T(st.p);c.sprite.position.copy(c.v)}else c.v=null;c.sprite.visible=on&&!!st}
  // planet elements drift slowly: rebuild orbits when far from the last build
  if(Math.abs(jd-(BODIES[0].orbitJD||jd))>3650)buildOrbits();
- $('dateBig').textContent=mode==='solar'?fmtDate(fromJD(jd)):MODES[mode].title;$('dIn').value=isoDate(fromJD(jd));
+ drawSky();
+ const ms=fromJD(jd);$('dateBig').textContent=mode!=='solar'?MODES[mode].title:skyOn?new Date(ms).toLocaleString(undefined,{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}):fmtDate(ms);
+ $('dIn').value=skyOn?localISO():isoDate(ms);if(skyOn&&document.activeElement!==$('tIn'))$('tIn').value=localTime();
  if(sel&&performance.now()-lastInfo>250){info();lastInfo=performance.now()}}
 function setJD(x){const lo=toJD(Date.UTC(1600,0,1)),hi=toJD(Date.UTC(2400,11,31));jd=Math.min(hi,Math.max(lo,x));update();if(sel)info()}
 function addMonths(n){const d=new Date(fromJD(jd));d.setUTCMonth(d.getUTCMonth()+n);setJD(toJD(d.getTime()))}
 $('bD').onclick=()=>setJD(jd-1);$('fD').onclick=()=>setJD(jd+1);$('bM').onclick=()=>addMonths(-1);$('fM').onclick=()=>addMonths(1);$('bY').onclick=()=>addMonths(-12);$('fY').onclick=()=>addMonths(12);
 $('today').onclick=()=>setJD(toJD(Date.now()));
-$('dIn').onchange=e=>{const [y,m,d]=e.target.value.split('-').map(Number);if(y)setJD(toJD(Date.UTC(y,m-1,d,12)))};
+$('dIn').onchange=e=>{const [y,m,d]=e.target.value.split('-').map(Number);if(!y)return;
+ if(skyOn){const t=new Date(fromJD(jd)),n=new Date(y,m-1,d,t.getHours(),t.getMinutes());setJD(toJD(n.getTime()))}else setJD(toJD(Date.UTC(y,m-1,d,12)))};
 function setPlay(p){play=play===p?0:p;$('pFwd').setAttribute('aria-pressed',play>0);$('pRev').setAttribute('aria-pressed',play<0)}
 $('pFwd').onclick=()=>setPlay(1);$('pRev').onclick=()=>setPlay(-1);
 const tog=(id,key,fn)=>$(id).onclick=e=>{show[key]=!show[key];e.currentTarget.setAttribute('aria-pressed',show[key]);fn&&fn();update()};
 tog('tPlanets','planet');tog('tDwarfs','dwarf');tog('tComets','comet');tog('tProbes','probe');tog('tScopes','telescope');tog('tMoons','moon');tog('tKuiper','kuiper');tog('tOrbits','orbits',()=>ringObjs.forEach(o=>o.visible=show.orbits));tog('tLabels','labels');
-$('tScale').onclick=e=>{trueScale=!trueScale;e.currentTarget.setAttribute('aria-pressed',trueScale);buildOrbits();update();
+$('tScale').onclick=e=>{trueScale=!trueScale;lastSky=0;e.currentTarget.setAttribute('aria-pressed',trueScale);buildOrbits();update();
  const d=camera.position.length();camera.position.multiplyScalar(trueScale?Math.min(8,9000/d):0.15);if(!trueScale&&camera.position.length()<20)camera.position.setLength(140)};
 function view(dir){follow=null;controls.target.set(0,0,0);const d=Math.max(30,camera.position.length());camera.position.copy(dir).setLength(d);camera.up.set(0,1,0);controls.update()}
 const home=()=>{follow=null;controls.target.set(0,0,0);camera.position.set(0,90,120);controls.update()};
@@ -941,7 +1017,7 @@ function setMode(m){if(m===mode)return;saved[mode]={p:camera.position.clone(),t:
  if(m!=='solar')setPlay(0);mode=m;sel=null;follow=null;const sv=saved[m];
  if(sv){camera.position.copy(sv.p);controls.target.copy(sv.t);sel=sv.sel;follow=sv.follow;camera.up.set(0,1,0);controls.update()}else MODES[m].home();
  for(const [k,M] of Object.entries(MODES)){const on=k===m;$(M.btn).setAttribute('aria-pressed',on);$(M.tg).hidden=!on;M.labels.hidden=!on}
- $('bar').hidden=m!=='solar';if(m!=='stars')$('fut').hidden=true;$('note').textContent=MODES[m].note;$('dateBig').textContent=m==='solar'?fmtDate(fromJD(jd)):MODES[m].title;spinM.visible=false;info()}
+ $('bar').hidden=m!=='solar';$('skyBox').hidden=!(m==='solar'&&skyOn);skyG.visible=m==='solar'&&skyOn&&!!loc;if(m!=='stars')$('fut').hidden=true;$('note').textContent=MODES[m].note;$('dateBig').textContent=m==='solar'?fmtDate(fromJD(jd)):MODES[m].title;spinM.visible=false;info()}
 $('mSolar').onclick=()=>setMode('solar');$('mStars').onclick=()=>setMode('stars');$('mGal').onclick=()=>setMode('galaxy');
 // picking: nearest label within 22px
 function pick(ev){const r=renderer.domElement.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=22;
@@ -979,6 +1055,7 @@ function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
   if(p&&c!==sel){const bx=box(p[0],p[1],c.label.textContent);if(!show.labels||hit(...bx))c.label.style.display='none';else boxes.push(bx)}c.label.classList.toggle('sel',c===sel)}
  if(spinM.visible){spinLabel.textContent='Turns once in '+spinText(follow)+(spinSlow?' (shown slowed)':'');const p=place(spinLabel,follow.v,w,h,true);if(p)spinLabel.style.transform=`translate(${p[0]+34}px,${p[1]+22}px)`}else spinLabel.style.display='none';
  RINGS.forEach((r,k)=>place(ringLabels[k],T([r*Math.SQRT1_2,-r*Math.SQRT1_2,0]),w,h,show.labels&&show.orbits&&(trueScale?r<=100:true)));
+ if(skyG.visible){const p=place(skyLabel,skyTip,w,h,show.labels);if(p)skyLabel.textContent=skyDay?'Overhead':'Overhead (night)'}else skyLabel.style.display='none';
  place(helioLabel,T([-HELIO*Math.SQRT1_2,HELIO*Math.SQRT1_2,0]),w,h,show.labels&&show.orbits);
  place(kbLabel,T([44*Math.cos(3.6),44*Math.sin(3.6),0]),w,h,show.labels&&show.kuiper);
  requestAnimationFrame(frame)}
