@@ -24,6 +24,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,syst
 .lb.dwarf{color:var(--dwarf)}.lb.comet{color:var(--comet)}.lb.sel{opacity:1;font-weight:600}
 .lb.moon{color:#b9c2d4;font-size:12px;opacity:.75}
 .lb.ring{color:var(--dim);font-size:13px;opacity:.6}
+.lb.spin{color:#ffe2a8;font-size:12px;opacity:.9}
 .head{position:absolute;left:clamp(14px,2.5vw,28px);top:clamp(12px,2vw,24px);pointer-events:none}
 .head h1{margin:0;font-size:15px;font-weight:500;color:var(--dim);letter-spacing:.02em}
 .head .date{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:500}
@@ -65,7 +66,7 @@ select option{background:#0b1020}
  <div class="stage" id="stage">
   <div class="load" id="load">Loading the 3D engine…</div>
   <div class="labels" id="labels"></div>
-  <div class="head"><h1>Solar system model</h1><div class="date" id="dateBig">…</div><div class="note">Drag to rotate, scroll or pinch to zoom, right-drag to pan. Click a body for details, double-click to follow it.</div></div>
+  <div class="head"><h1>Solar system model</h1><div class="date" id="dateBig">…</div><div class="note">Drag to rotate, scroll or pinch to zoom. To pan, right-drag, Shift-drag, two-finger drag on touch, use the arrow keys, or switch on Pan mode. Click a body for details, double-click to follow it.</div></div>
  </div>
  <aside class="side" id="side">
   <div id="info"></div>
@@ -79,7 +80,7 @@ select option{background:#0b1020}
    <button id="tScale" aria-pressed="false" title="Show true distances instead of square-root compressed ones">True distances</button>
   </div>
   <div class="tg" style="margin-top:12px">
-   <button id="vTop">Top view</button><button id="vSide">Edge-on</button><button id="vFlip">Flip</button><button id="vReset">Reset</button>
+   <button id="vTop">Top view</button><button id="vSide">Edge-on</button><button id="vFlip">Flip</button><button id="vPan" aria-pressed="false" title="Make a plain drag pan instead of rotate">Pan mode</button><button id="vReset">Reset</button>
   </div>
  </aside>
  <div class="bar" id="bar">
@@ -203,6 +204,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(
 stage.prepend(renderer.domElement);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,1,0.05,40000);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=0.04;controls.maxDistance=9000;
+controls.enablePan=true;controls.screenSpacePanning=true;controls.keyPanSpeed=20;renderer.domElement.tabIndex=0;if(controls.listenToKeyEvents)controls.listenToKeyEvents(renderer.domElement);
 let trueScale=false,show={planet:true,dwarf:true,comet:true,moon:true,orbits:true,labels:true},sel=null,follow=null;
 let jd=toJD(Date.now()),play=0;
 // distance mapping: 10 units per AU, or 10*sqrt(r) when compressed
@@ -211,6 +213,44 @@ function glow(color,size,ring){const c=document.createElement('canvas');c.width=
  gr.addColorStop(0,'#fff');gr.addColorStop(0.18,color);gr.addColorStop(0.45,color+'55');gr.addColorStop(1,color+'00');g.fillStyle=gr;g.fillRect(0,0,128,128);
  if(ring){g.strokeStyle=color+'cc';g.lineWidth=5;g.beginPath();g.ellipse(64,64,52,16,-0.35,0,Math.PI*2);g.stroke()}
  const m=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),sizeAttenuation:false,depthWrite:false,transparent:true});const s=new THREE.Sprite(m);s.scale.set(size,size,1);return s}
+// rotation: IAU pole of the spin axis (RA, Dec, J2000) and sidereal period in hours, negative when the body turns backwards about that pole
+// Haumea, Makemake and Eris have no well measured pole; their axis is drawn square to the orbit
+const SPIN={Mercury:[281.0103,61.4155,1407.5888],Venus:[272.76,67.16,-5832.443],Earth:[0,90,23.9344696],Mars:[317.269,54.4325,24.6229],
+ Jupiter:[268.0566,64.4953,9.9250],Saturn:[40.589,83.537,10.561],Uranus:[257.311,-15.175,-17.24],Neptune:[299.36,43.46,16.11],
+ Ceres:[291.418,66.764,9.0742],Pluto:[132.993,-6.163,153.2935],Haumea:[null,null,3.9155],Makemake:[null,null,22.83],Eris:[null,null,378.86]};
+{const eps=23.4392911*DEG;
+ for(const b of BODIES){const d=SPIN[b.name];if(!d)continue;const o=elems(b,2451545),nrm=[Math.sin(o.i)*Math.sin(o.om),-Math.sin(o.i)*Math.cos(o.om),Math.cos(o.i)];
+  let ax=nrm,known=false;
+  if(d[0]!=null){const ra=d[0]*DEG,de=d[1]*DEG,x=Math.cos(de)*Math.cos(ra),y=Math.cos(de)*Math.sin(ra),z=Math.sin(de),sg=Math.sign(d[2]);
+   ax=[sg*x,sg*(Math.cos(eps)*y+Math.sin(eps)*z),sg*(-Math.sin(eps)*y+Math.cos(eps)*z)];known=true}
+  const c=ax[0]*nrm[0]+ax[1]*nrm[1]+ax[2]*nrm[2];
+  b.spin={P:Math.abs(d[2]),axis:new THREE.Vector3(ax[0],ax[2],-ax[1]).normalize(),tilt:Math.acos(Math.max(-1,Math.min(1,c)))/DEG,known}}}
+function spinText(b){const P=b.spin.P,t=P<48?f2(P,1)+' hours':f2(P/24,1)+' days';return t+(b.spin.tilt>90?', backwards':'')}
+// rotation marker: axis with an arrow along the spin, an equator ring and a dot that goes round it
+const spinM=new THREE.Group();spinM.visible=false;
+{const mat=c=>new THREE.LineBasicMaterial({color:c,transparent:true,opacity:0.85,depthTest:false,depthWrite:false});
+ spinM.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-1.6,0),new THREE.Vector3(0,1.6,0)]),mat(0xffe2a8)));
+ const cone=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.35,12),new THREE.MeshBasicMaterial({color:0xffe2a8,depthTest:false,transparent:true}));cone.position.y=1.7;spinM.add(cone);
+ const pts=[];for(let k=0;k<64;k++){const t=k/64*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(t),0,-Math.sin(t)))}
+ const ring=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),mat(0xffe2a8));ring.material.opacity=0.35;spinM.add(ring);
+ const N=40,tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*3),3));tg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*3),3));
+ spinM.trail=new THREE.Line(tg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false}));spinM.add(spinM.trail);
+ spinM.dot=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,8),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));spinM.add(spinM.dot);
+ spinM.traverse(o=>o.renderOrder=10)}
+const spinLabel=mkLabel('','spin');spinLabel.style.display='none';
+let spinPhase=0,spinSlow=false;
+const Yup=new THREE.Vector3(0,1,0);
+function drawSpin(dt){const b=follow;if(!b||!b.spin||!show[b.kind]){spinM.visible=false;return}
+ const sp=b.spin,turnsPerSec=(play?play*Number($('spd').value):0)*24/sp.P;
+ // the real phase when it is slow enough to watch; otherwise one turn a second in the true direction
+ if(Math.abs(turnsPerSec)<=1.5){spinPhase=((jd-2451545)*24/sp.P%1)*Math.PI*2;spinSlow=false}else{spinPhase+=Math.sign(turnsPerSec)*dt*Math.PI*2;spinSlow=true}
+ spinM.visible=true;spinM.position.copy(b.v);spinM.quaternion.setFromUnitVectors(Yup,sp.axis);
+ const h=stage.clientHeight||600,dist=camera.position.distanceTo(b.v);spinM.scale.setScalar(26*dist*2*Math.tan(camera.fov*DEG/2)/h);
+ spinM.dot.position.set(Math.cos(spinPhase),0,-Math.sin(spinPhase));
+ const pa=spinM.trail.geometry.attributes.position,ca=spinM.trail.geometry.attributes.color,n=pa.count,len=Math.PI*0.9;
+ for(let k=0;k<n;k++){const f=k/(n-1),a=spinPhase-len*f;pa.setXYZ(k,Math.cos(a),0,-Math.sin(a));const c=(1-f)*0.9;ca.setXYZ(k,c,c*0.88,c*0.66)}
+ pa.needsUpdate=true;ca.needsUpdate=true}
+scene.add(spinM);
 // stars
 {const n=2500,a=new Float32Array(n*3);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  for(let k=0;k<n;k++){const u=rnd()*2-1,t=rnd()*Math.PI*2,r=15000,q=Math.sqrt(1-u*u);a.set([r*q*Math.cos(t),r*u,r*q*Math.sin(t)],k*3)}
@@ -251,6 +291,7 @@ function info(){const el=$('info');let h;
   const kind=b.kind==='planet'?'Planet':b.kind==='dwarf'?'Dwarf planet':'Comet, '+b.full;
   const rows=[['From the Sun',f2(r)+' AU'],b.name!=='Earth'?['From Earth',f2(de)+' AU']:null,['Orbital period',per<2?f2(per*365.25,0)+' days':f2(per,per>100?0:1)+' years'],
    ['Perihelion',f2(o.a*(1-o.e))+' AU'],['Aphelion',f2(o.a*(1+o.e),o.a>100?0:2)+' AU'],['Eccentricity',f2(o.e,3)],['Inclination',f2(o.i/DEG,1)+'°'],
+   b.spin?['Rotation',spinText(b)]:null,b.spin?['Axial tilt',b.spin.known?f2(b.spin.tilt,1)+'°':'not well known']:null,
    ['Next perihelion',Math.abs(next-jd)/365.25>3000?'beyond year 5000':fmtDate(fromJD(next))]].filter(Boolean);
   const src=b.kind==='planet'?'JPL approximate planet elements, valid 1800 to 2050.':`JPL SBDB elements, epoch ${isoDate(fromJD(b.ep))}. Two-body orbit, planetary pulls ignored.`;
   h=`<h2>${b.name}</h2><div class="kind">${kind}</div><dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="src">${src}</p>${b.moons?`<p class="src">${b.moons.length===1?'1 moon':b.moons.length+' moons'} shown: ${b.moons.map(m=>m.name).join(', ')}. They appear when you zoom in close.</p>`:b.kind==='planet'?'<p class="src">No moons.</p>':''}
@@ -286,6 +327,7 @@ const home=()=>{follow=null;controls.target.set(0,0,0);camera.position.set(0,90,
 $('vTop').onclick=()=>view(new THREE.Vector3(0,1,0.0001));$('vSide').onclick=()=>view(new THREE.Vector3(0,0.02,1));
 $('vFlip').onclick=()=>{const p=camera.position.clone().sub(controls.target);p.y=-p.y;camera.position.copy(controls.target).add(p);controls.update()};
 $('vReset').onclick=home;
+$('vPan').onclick=e=>{const on=controls.mouseButtons.LEFT!==THREE.MOUSE.PAN;controls.mouseButtons.LEFT=on?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;controls.mouseButtons.RIGHT=on?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;controls.touches.ONE=on?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;e.currentTarget.setAttribute('aria-pressed',on)};
 // picking: nearest label within 22px
 function pick(ev){const r=renderer.domElement.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=22;
  for(const b of [...BODIES,...MOONS]){if(b.sx==null||(b.kind!=='moon'&&!show[b.kind]))continue;const d=Math.hypot(b.sx-x,b.sy-y);if(d<bd){bd=d;best=b}}return best}
@@ -297,16 +339,24 @@ const ro=new ResizeObserver(resize);ro.observe(stage);
 const tmp=new THREE.Vector3();
 function place(el,v,w,h,vis){if(!vis){el.style.display='none';return null}tmp.copy(v).project(camera);
  if(tmp.z>1||tmp.z<-1){el.style.display='none';return null}const x=(tmp.x+1)/2*w,y=(1-tmp.y)/2*h;el.style.display='';el.style.transform=`translate(${x+8}px,${y-8}px) translate(0,-50%)`;return[x,y]}
-let last=performance.now();
+let last=performance.now(),folBody=null,folPrev=null;
 function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
  if(play){setJD(jd+play*dt*Number($('spd').value));if(jd<=toJD(Date.UTC(1600,0,1))||jd>=toJD(Date.UTC(2400,11,31)))setPlay(0)}
- if(follow){const d=follow.v.clone().sub(controls.target);controls.target.add(d);camera.position.add(d)}
+ if(follow!==folBody){folBody=follow;folPrev=null}
+ if(follow){const v=follow.v;
+  if(!folPrev){const d=v.clone().sub(controls.target);controls.target.add(d);camera.position.add(d)}
+  else{// turn the view with the body's motion round the Sun, so the Sun stays put on screen and the model does not sweep round
+   const da=wrapPi(Math.atan2(v.x,v.z)-Math.atan2(folPrev.x,folPrev.z));
+   for(const q of [camera.position,controls.target]){q.sub(folPrev).applyAxisAngle(Yup,da).add(v)}}
+  folPrev=v.clone()}
+ drawSpin(dt);
  controls.update();renderer.render(scene,camera);
  const w=stage.clientWidth,h=stage.clientHeight;
  for(const b of BODIES){const p=place(b.label,b.v,w,h,show[b.kind]);b.sx=p?p[0]:null;b.sy=p?p[1]:null;if(p&&!show.labels&&b!==sel)b.label.style.display='none';b.label.classList.toggle('sel',b===sel)}
  for(const sy of systems){const d=camera.position.distanceTo(sy.host.v),on=show.moon&&show[sy.host.kind]&&d<sy.R*12;sy.grp.visible=on;
   for(const m of sy.ms){m.orbit.visible=show.orbits;const p=place(m.label,m.v,w,h,on);m.sx=p?p[0]:null;m.sy=p?p[1]:null;if(p&&(!show.labels||d>sy.R*6)&&m!==sel)m.label.style.display='none';m.label.classList.toggle('sel',m===sel)}}
  place(sunLabel,sun.position,w,h,show.labels);
+ if(spinM.visible){spinLabel.textContent='Turns once in '+spinText(follow)+(spinSlow?' (shown slowed)':'');const p=place(spinLabel,follow.v,w,h,true);if(p)spinLabel.style.transform=`translate(${p[0]+34}px,${p[1]+22}px)`}else spinLabel.style.display='none';
  RINGS.forEach((r,k)=>place(ringLabels[k],T([r*Math.SQRT1_2,-r*Math.SQRT1_2,0]),w,h,show.labels&&show.orbits&&(trueScale?r<=100:true)));
  requestAnimationFrame(frame)}
 buildOrbits();home();update();info();resize();requestAnimationFrame(frame);
