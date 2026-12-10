@@ -199,7 +199,10 @@ def main():
                   f"JD {rows[0][0]:.1f}..{rows[-1][0]:.1f}", flush=True)
         except Exception as e:
             failed.append(name)
-            print(f"{name:36s} FAILED: {e}", file=sys.stderr, flush=True)
+            msg = " ".join(str(e).split())[:300]
+            print(f"{name:36s} FAILED: {msg}", file=sys.stderr, flush=True)
+            if os.environ.get("GITHUB_ACTIONS"):
+                print(f"::warning title={name} failed::{msg}", flush=True)
             if cid in old:
                 out.append(old[cid])
     if not out:
