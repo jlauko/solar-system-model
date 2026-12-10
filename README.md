@@ -11,7 +11,7 @@ Open `index.html` in any modern browser, or visit https://jlauko.github.io/solar
 - Planets: JPL approximate Keplerian elements (Standish, valid 1800 to 2050).
 - Dwarf planets and comets: osculating elements from the JPL Small-Body Database, propagated as two-body orbits.
 - Nearest stars: positions and distances from Wikipedia's List of nearest stars (Gaia and RECONS data), stored in `STARS` in `index.html`.
-- Galaxy view: real directions and distances for the galactic centre, a few well-known nebulae and clusters, and the nearest galaxies (`GAL` in `index.html`); the Milky Way's disc and arms are an illustration.
+- Galaxy view: real directions and distances for the galactic centre, a few well-known nebulae and clusters, and the nearest galaxies (`GAL` in `index.html`), plus all 110 Messier objects (`MESSIER`); the Milky Way's disc and arms are an illustration.
 - Kuiper belt: representative points with the belt's real layout, not real objects.
 - Spacecraft and space telescopes: daily state vectors from JPL Horizons, saved in `data/probes.json` and interpolated in the browser. `scripts/fetch_probes.py` builds that file (Python standard library only); the "Update spacecraft positions" GitHub Action runs it on the 1st of each month and commits any change. To add a spacecraft, add a line to `CRAFT` in the script with its Horizons ID.
 

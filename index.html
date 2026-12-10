@@ -107,7 +107,9 @@ select option{background:#0b1020}
   </div>
   <div class="tg" id="galTg" hidden>
    <button id="gMW" title="Show the whole Milky Way">Milky Way</button>
+   <button id="gSun" title="Zoom in on the Sun's part of the galaxy, where most Messier objects are">Around the Sun</button>
    <button id="gLG" title="Zoom out to Andromeda and the other Local Group galaxies">Local Group</button>
+   <button id="gMess" aria-pressed="true" title="The 110 star clusters, nebulae and galaxies of Charles Messier's catalogue">Messier objects</button>
    <button id="gArms" aria-pressed="true" title="The illustrative picture of the Milky Way's disc and arms">Milky Way disc</button>
    <button id="gLabels" aria-pressed="true">Labels</button>
   </div>
@@ -140,6 +142,7 @@ select option{background:#0b1020}
   <li>The Nearest stars view shows the star systems within 25 light-years (about 155 of them, including brown dwarfs, plus Vega and Fomalhaut just beyond), at their true directions and distances, from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_nearest_stars">List of nearest stars</a> and List of star systems within 20–25 light-years (Gaia and RECONS data). Faint, newly found brown dwarfs are still being added to these lists. The gold arrow points toward the galactic centre (Sagittarius A*). Directions are for the year 2000; the stars drift slowly, so the picture changes noticeably only over thousands of years. The Oort cloud has never been observed; its drawn size, about 2,000 to 100,000 AU, is a common estimate.</li>
   <li>The Stars view's inset shows where Voyager 1 and 2 and Pioneer 10 and 11 will be over the next 150 years. It follows JPL Horizons' predicted paths while they last (to about 2059) and then moves each probe on from its last predicted state under the Sun's pull alone. At these distances nothing else changes their paths noticeably, so the positions should be good to a fraction of an AU. They are drawn at an AU scale because in 150 years even Voyager 1 gets only about 0.01 light-years from the Sun.</li>
   <li>The Galaxy view's Milky Way is an illustration, since we can only map it from inside: a bar, four main spiral arms (Norma and Outer, Scutum-Centaurus, Sagittarius-Carina, Perseus) and the Orion Spur, drawn from current maps whose details are still debated. The Sun is placed 26,700 light-years from the centre, as measured by the GRAVITY instrument in 2019. The named nebulae, clusters and galaxies are at their real directions and distances (galaxy distances from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_nearest_galaxies">List of nearest galaxies</a>); the shapes and tilts drawn for Andromeda and Triangulum are only roughly right.</li>
+  <li>The Galaxy view also shows all 110 Messier objects at their real directions and distances (from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_Messier_objects">List of Messier objects</a>, using the middle of each distance range). Galaxies beyond the Local Group, 10 to 80 million light-years away, are drawn 3.8 million light-years out, just beyond the Local Group, in their true direction so they stay in view. None is within 25 light-years, so the Stars view has none.</li>
   <li>The reference plane is the ecliptic of J2000; "up" is ecliptic north. Time is treated as UTC, ignoring the roughly one minute difference from the time scale JPL uses.</li>
  </ul>
 </section>
@@ -444,7 +447,120 @@ const GAL=[
  ['Andromeda Galaxy','galaxy','00 42 44.3','+41 16 09',2538000,152000,'The biggest galaxy of the Local Group and the farthest thing most people can see by eye. It is heading for the Milky Way and should merge with it in about 5 billion years'],
  ['Triangulum Galaxy','galaxy','01 33 50.0','+30 39 37',2730000,61100,'The third biggest galaxy of the Local Group, a loose spiral near Andromeda']
 ].map(([name,kind,ra,dec,ly,size,note])=>{const g=eqToGal(hms(ra),dms(dec)),k=ly/1000;
- return{name,kind,ly,size,note,galKind:kind,kind:'gal',l:((Math.atan2(g[1],g[0])/DEG)+360)%360,b:Math.asin(g[2])/DEG,h:[g[0]*k,g[1]*k,g[2]*k]}});
+ return{name,kind,ly,size,note,galKind:kind,kind:'gal',m:{'Crab Nebula':1,'Orion Nebula':42,'Andromeda Galaxy':31,'Triangulum Galaxy':33}[name],l:((Math.atan2(g[1],g[0])/DEG)+360)%360,b:Math.asin(g[2])/DEG,h:[g[0]*k,g[1]*k,g[2]*k]}});
+// The Messier catalogue (Charles Messier, 1774-1781): number, common name, type, distance in ly (middle of the range given),
+// RA (hours), Dec (degrees), group. From Wikipedia's "List of Messier objects", December 2026.
+const MESSIER=[[1, "Crab Nebula", "Supernova remnant", 6500, 5.57553, 22.0145, "nebula"],
+ [2, "", "Globular cluster", 33000, 21.5575, -0.82325, "globular"],
+ [3, "", "Globular cluster", 33900, 13.70322, 28.37728, "globular"],
+ [4, "Spider Globular Cluster", "Globular cluster", 7200, 16.39311, -26.52575, "globular"],
+ [5, "Rose Cluster", "Globular cluster", 24500, 15.30922, 2.08103, "globular"],
+ [6, "Butterfly Cluster", "Open cluster", 1600, 17.66833, -32.21667, "open"],
+ [7, "Ptolemy's Cluster", "Open cluster", 980, 17.89756, -34.79278, "open"],
+ [8, "Lagoon Nebula", "Nebula with cluster", 4100, 18.06028, -24.38667, "nebula"],
+ [9, "", "Globular cluster", 25800, 17.31994, -18.51625, "globular"],
+ [10, "", "Globular cluster", 14300, 16.95247, -4.09947, "globular"],
+ [11, "Wild Duck Cluster", "Open cluster", 6200, 18.85167, -6.26667, "open"],
+ [12, "", "Globular cluster", 15700, 16.78728, -1.94853, "globular"],
+ [13, "Great Hercules Cluster", "Globular cluster", 22200, 16.69478, 36.45986, "globular"],
+ [14, "", "Globular cluster", 30300, 17.62672, -3.24592, "globular"],
+ [15, "Great Pegasus Cluster", "Globular cluster", 33000, 21.49953, 12.167, "globular"],
+ [16, "Eagle Nebula", "H ii region nebula with cluster", 7000, 18.31333, -13.81667, "nebula"],
+ [17, "Omega Nebula", "H ii region nebula with cluster", 5500, 18.34056, -16.17667, "nebula"],
+ [18, "Black Swan Cluster", "Open cluster", 4900, 18.33167, -17.13333, "open"],
+ [19, "", "Globular cluster", 28700, 17.04381, -26.26794, "globular"],
+ [20, "Trifid Nebula", "H ii region nebula with cluster", 5200, 18.03972, -23.03, "nebula"],
+ [21, "Webb's Cross Cluster", "Open cluster", 4250, 18.07667, -22.5, "open"],
+ [22, "Great Sagittarius Cluster", "Globular cluster", 10600, 18.60664, -23.90475, "globular"],
+ [23, "", "Open cluster", 2150, 17.94667, -19.01667, "open"],
+ [24, "Small Sagittarius Star Cloud", "Milky way star cloud", 10000, 18.28333, -18.55, "other"],
+ [25, "", "Open cluster", 2000, 18.52667, -19.25, "open"],
+ [26, "", "Open cluster", 5000, 18.75333, -9.4, "open"],
+ [27, "Dumbbell Nebula", "Planetary nebula", 1334, 19.99342, 22.72114, "planetary"],
+ [28, "", "Globular cluster", 17900, 18.40914, -24.86983, "globular"],
+ [29, "Cooling Tower Cluster", "Open cluster", 7200, 20.39889, 38.52333, "open"],
+ [30, "Jellyfish Cluster", "Globular cluster", 29400, 21.67281, -23.17986, "globular"],
+ [31, "Andromeda Galaxy", "Spiral galaxy", 2540000, 0.71231, 41.26917, "galaxy"],
+ [32, "", "Dwarf elliptical galaxy", 2490000, 0.71161, 40.86528, "galaxy"],
+ [33, "Triangulum Galaxy", "Spiral galaxy", 2725000, 1.56389, 30.66019, "galaxy"],
+ [34, "Spiral Cluster", "Open cluster", 1500, 2.70167, 42.76667, "open"],
+ [35, "Shoe-Buckle Cluster", "Open cluster", 2800, 6.15167, 24.35, "open"],
+ [36, "Pinwheel Cluster", "Open cluster", 4100, 5.60333, 34.13444, "open"],
+ [37, "Salt and Pepper Cluster", "Open cluster", 4511, 5.87167, 32.55056, "open"],
+ [38, "Starfish Cluster", "Open cluster", 4200, 5.47833, 35.855, "open"],
+ [39, "Pyramid Cluster", "Open cluster", 824, 21.52833, 48.43333, "open"],
+ [40, "Winnecke 4", "Double star", 510, 12.37014, 58.08306, "other"],
+ [41, "Little Beehive Cluster", "Open cluster", 2300, 6.76667, -20.76667, "open"],
+ [42, "Orion Nebula", "H ii region nebula", 1344, 5.58814, -5.39111, "nebula"],
+ [43, "De Mairan's Nebula", "H ii region nebula", 1300, 5.59333, -5.26667, "nebula"],
+ [44, "Beehive Cluster", "Open cluster", 577, 8.67333, 19.98333, "open"],
+ [45, "Pleiades", "Open cluster", 425, 3.79, 24.11667, "open"],
+ [46, "", "Open cluster", 5400, 7.69667, -14.81667, "open"],
+ [47, "", "Open cluster", 1600, 7.61, -14.5, "open"],
+ [48, "", "Open cluster", 1500, 8.22833, -5.75, "open"],
+ [49, "", "Elliptical galaxy", 55900000, 12.49631, 8.00056, "galaxy"],
+ [50, "Heart-Shaped Cluster", "Open cluster", 3200, 7.05333, -8.33333, "open"],
+ [51, "Whirlpool Galaxy", "Spiral galaxy", 23000000, 13.49797, 47.19528, "galaxy"],
+ [52, "Scorpion Cluster", "Open cluster", 5000, 23.40333, 61.58333, "open"],
+ [53, "", "Globular cluster", 58000, 13.21536, 18.16817, "globular"],
+ [54, "", "Globular cluster", 87400, 18.91758, -30.47986, "globular"],
+ [55, "Specter Cluster", "Globular cluster", 17600, 19.66658, -30.96475, "globular"],
+ [56, "", "Globular cluster", 32900, 19.27656, 30.18347, "globular"],
+ [57, "Ring Nebula", "Planetary nebula", 2700, 18.89308, 33.02917, "planetary"],
+ [58, "", "Barred spiral galaxy", 63000000, 12.62875, 11.81806, "galaxy"],
+ [59, "", "Elliptical galaxy", 60000000, 12.70064, 11.64694, "galaxy"],
+ [60, "", "Elliptical galaxy", 55000000, 12.72767, 11.5525, "galaxy"],
+ [61, "Swelling Spiral Galaxy", "Spiral galaxy", 52500000, 12.36525, 4.47361, "galaxy"],
+ [62, "Flickering Globular", "Globular cluster", 22200, 17.02017, -30.11236, "globular"],
+ [63, "Sunflower Galaxy", "Spiral galaxy", 37000000, 13.26369, 42.02917, "galaxy"],
+ [64, "Black Eye Galaxy", "Spiral galaxy", 24000000, 12.94547, 21.68278, "galaxy"],
+ [65, "Leo Triplet", "Barred spiral galaxy", 41500000, 11.31553, 13.09222, "galaxy"],
+ [66, "Leo Triplet", "Barred spiral galaxy", 36000000, 11.3375, 12.99167, "galaxy"],
+ [67, "King Cobra Cluster", "Open cluster", 2770, 8.855, 11.81667, "open"],
+ [68, "", "Globular cluster", 33600, 12.65778, -26.74406, "globular"],
+ [69, "", "Globular cluster", 29700, 18.52308, -32.34808, "globular"],
+ [70, "", "Globular cluster", 29400, 18.72022, -32.29211, "globular"],
+ [71, "Angelfish Cluster", "Globular cluster", 13000, 19.89625, 18.77919, "globular"],
+ [72, "", "Globular cluster", 54570, 20.89103, -12.53731, "globular"],
+ [73, "", "Asterism", 2500, 20.98167, -12.63333, "other"],
+ [74, "Phantom Galaxy", "Spiral galaxy", 30000000, 1.61161, 15.78361, "galaxy"],
+ [75, "", "Globular cluster", 67500, 20.10133, -21.92117, "globular"],
+ [76, "Little Dumbbell Nebula", "Planetary nebula", 2500, 1.70667, 51.57528, "planetary"],
+ [77, "Squid Galaxy", "Spiral galaxy", 47000000, 2.71131, -0.01333, "galaxy"],
+ [78, "", "Diffuse nebula", 1600, 5.77964, 0.01389, "nebula"],
+ [79, "", "Globular cluster", 41000, 5.40294, -24.52425, "globular"],
+ [80, "", "Globular cluster", 32600, 16.284, -22.97608, "globular"],
+ [81, "Bode's Galaxy", "Spiral galaxy", 11800000, 9.92589, 69.06528, "galaxy"],
+ [82, "Cigar Galaxy", "Starburst galaxy", 11500000, 9.93117, 69.67972, "galaxy"],
+ [83, "Southern Pinwheel Galaxy", "Barred spiral galaxy", 14700000, 13.61692, -29.86583, "galaxy"],
+ [84, "", "Lenticular galaxy", 60000000, 12.41769, 12.88694, "galaxy"],
+ [85, "", "Lenticular galaxy", 60000000, 12.42333, 18.19111, "galaxy"],
+ [86, "", "Lenticular galaxy", 52000000, 12.43658, 12.94611, "galaxy"],
+ [87, "Virgo A", "Elliptical galaxy", 53500000, 12.51372, 12.39111, "galaxy"],
+ [88, "", "Spiral galaxy", 47500000, 12.53311, 14.42056, "galaxy"],
+ [89, "", "Elliptical galaxy", 50000000, 12.59439, 12.55639, "galaxy"],
+ [90, "", "Spiral galaxy", 58700000, 12.61383, 13.16278, "galaxy"],
+ [91, "", "Barred spiral galaxy", 63000000, 12.59067, 14.49639, "galaxy"],
+ [92, "", "Globular cluster", 26700, 17.28539, 43.13594, "globular"],
+ [93, "Critter Cluster", "Open cluster", 3600, 7.74333, -23.86667, "open"],
+ [94, "Crocodile Eye Galaxy", "Spiral galaxy", 16000000, 12.84808, 41.12056, "galaxy"],
+ [95, "", "Barred spiral galaxy", 32600000, 10.73269, 11.70389, "galaxy"],
+ [96, "", "Spiral galaxy", 31000000, 10.77936, 11.82, "galaxy"],
+ [97, "Owl Nebula", "Planetary nebula", 2030, 11.24658, 55.01903, "planetary"],
+ [98, "", "Spiral galaxy", 44400000, 12.23008, 14.90047, "galaxy"],
+ [99, "St. Catherine's Wheel", "Spiral galaxy", 50200000, 12.31378, 14.41639, "galaxy"],
+ [100, "Mirror Galaxy", "Spiral galaxy", 55000000, 12.38192, 15.8225, "galaxy"],
+ [101, "Pinwheel Galaxy", "Spiral galaxy", 20750000, 14.0535, 54.34917, "galaxy"],
+ [102, "Spindle Galaxy", "Lenticular galaxy", 50000000, 15.10819, 55.76333, "galaxy"],
+ [103, "", "Open cluster", 10000, 1.55333, 60.7, "open"],
+ [104, "Sombrero Galaxy", "Spiral galaxy", 29800000, 12.6665, -11.62306, "galaxy"],
+ [105, "", "Elliptical galaxy", 32000000, 10.79711, 12.58167, "galaxy"],
+ [106, "", "Spiral galaxy", 23700000, 12.31597, 47.30389, "galaxy"],
+ [107, "Crucifix Cluster", "Globular cluster", 20900, 16.54219, -13.05378, "globular"],
+ [108, "Surfboard Galaxy", "Barred spiral galaxy", 46000000, 11.19194, 55.67417, "galaxy"],
+ [109, "Vacuum Cleaner Galaxy", "Barred spiral galaxy", 83500000, 11.96, 53.37444, "galaxy"],
+ [110, "", "Dwarf elliptical galaxy", 2690000, 0.67281, 41.68528, "galaxy"]].map(([n,full,type,ly,ra,dec,cat])=>{const g=eqToGal(ra*15*DEG,dec*DEG),k=ly/1000;
+ return{n,name:'M'+n,full,type,ly,cat,mes:true,kind:'gal',galKind:'messier',l:((Math.atan2(g[1],g[0])/DEG)+360)%360,b:Math.asin(g[2])/DEG,h:[g[0]*k,g[1]*k,g[2]*k]}});
 // colour from the first letter of the spectral type; L, T and Y are brown dwarfs, D white dwarfs
 const SPCOL={O:'#9bb0ff',B:'#aabfff',A:'#cad7ff',F:'#f3f1ff',G:'#ffe9b0',K:'#ffc787',M:'#ff9a6a',L:'#c8785e',T:'#b0665a',Y:'#9a5a58',D:'#dfe8ff'};
 const SPNAME={A:'white star',F:'yellow-white star',G:'yellow dwarf, like the Sun',K:'orange dwarf',M:'red dwarf',L:'brown dwarf',T:'brown dwarf',Y:'brown dwarf',D:'white dwarf'};
@@ -715,7 +831,7 @@ const MW=(()=>{let s=3;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,gs=()=>
   else if(u<0.70){put(gs()*3,gs()*3,gs()*2.4,'#ffe2b0',0.9)}
   else{const r=-10*Math.log(1-rnd()*0.995),t=rnd()*Math.PI*2;if(r>55)continue;put(r*Math.cos(t),r*Math.sin(t),gs()*0.4,'#93a6c8',0.45)}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
- const p=new THREE.Points(g,new THREE.PointsMaterial({size:0.32,vertexColors:true,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false}));gScene.add(p);return p})();
+ const p=new THREE.Points(g,new THREE.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false}));gScene.add(p);return p})();
 const armLabels=ARMS.map(([nm,r0],j)=>{const t=sunAng+[0.9,-1.3,-0.7,0.35][j],[x,y]=armXY(r0,t);return{el:mkLabel(nm,'arm',galLabelsEl),v:new THREE.Vector3(x,0,-y)}});
 armLabels.push({el:mkLabel('Orion Spur','arm',galLabelsEl),v:new THREE.Vector3(SUNG.x*1.02,0,SUNG.z*1.02).add(new THREE.Vector3(0,0,-2.2))});
 const gSun=glow('#ffb547',0.05);gSun.position.copy(SUNG);gScene.add(gSun);
@@ -737,30 +853,48 @@ for(const o of GAL){o.v=G3(o.h);o.color=GCOL[o.galKind];
 // labels: the most important first, so they win when two overlap
 const galOrder=['Galactic centre','Andromeda Galaxy','Large Magellanic Cloud','Small Magellanic Cloud','Triangulum Galaxy','Sagittarius Dwarf','Omega Centauri','Orion Nebula','Crab Nebula','Eta Carinae'].map(n=>GAL.find(o=>o.name===n));
 GAL.forEach(o=>{if(!galOrder.includes(o))galOrder.push(o)});
-let galShow={labels:true,arms:true};
+// Messier objects: clusters and nebulae at their real places (nearly all within 10,000 ly of the Sun), Local Group galaxies too;
+// galaxies beyond the Local Group (10 to 80 million ly) would be far off the scene, so they are drawn 3.8 million ly out in their true direction
+const MESCOL={globular:'#ffe4a8',open:'#9fd0ff',nebula:'#ff8fb0',planetary:'#8fffe0',galaxy:'#d7c7ff',other:'#c0c8d8'},FAR_R=3800;
+const messG=new THREE.Group();gScene.add(messG);
+const MESS=MESSIER.filter(m=>!GAL.some(o=>o.m===m.n));
+for(const m of MESS){m.far=m.ly>5e6;m.v=m.far?SUNG.clone().add(G3(m.h).sub(SUNG).setLength(FAR_R)):G3(m.h);m.color=MESCOL[m.cat];
+ m.sprite=glow(m.color,m.cat==='galaxy'?.024:.014);m.sprite.position.copy(m.v);messG.add(m.sprite);m.label=mkLabel(m.name,'star dim',galLabelsEl)}
+let galShow={labels:true,arms:true,messier:true};
 function drawGalLabels(w,h){const boxes=[],box=(x,y,t)=>[x+8,y,t.length*7.2],hit=(x,y,wd)=>boxes.some(([bx,by,bw])=>Math.abs(y-by)<15&&x<bx+bw&&bx<x+wd);
  const far=camera.position.distanceTo(controls.target)>500;GAL[0].label.textContent=far?'Milky Way':'Galactic centre';
  const sp=place(gSunLabel,gSun.position,w,h,!far);if(sp)boxes.push(box(sp[0],sp[1],gSunLabel.textContent));
  if(sel){const p=place(sel.label,sel.v,w,h,true);if(p)boxes.push(box(p[0],p[1],sel.name))}
  for(const o of galOrder){const p=place(o.label,o.v,w,h,!(far&&(o.galKind==='nebula'||o.galKind==='cluster')));o.sx=p?p[0]:null;o.sy=p?p[1]:null;o.label.classList.toggle('sel',o===sel);
   if(p&&o!==sel){const bx=box(p[0],p[1],o.name);if(!galShow.labels||hit(...bx))o.label.style.display='none';else boxes.push(bx)}}
+ // Messier labels only close up (or, for the far galaxies, when zoomed out to the Local Group), so the view stays clean
+ for(const m of MESS){const p=place(m.label,m.v,w,h,galShow.messier);m.sx=p?p[0]:null;m.sy=p?p[1]:null;m.label.classList.toggle('sel',m===sel);
+  if(p&&m!==sel){const near=m.far?far:camera.position.distanceTo(m.v)<(m.ly>1e6?600:30),bx=box(p[0],p[1],m.name);if(!galShow.labels||!near||hit(...bx))m.label.style.display='none';else boxes.push(bx)}}
  for(const a of armLabels){const p=place(a.el,a.v,w,h,galShow.labels&&galShow.arms&&camera.position.distanceTo(controls.target)<400);
   if(p){const bx=box(p[0],p[1],a.el.textContent);if(hit(...bx))a.el.style.display='none';else boxes.push(bx)}}}
 const galHome=()=>{follow=null;controls.target.set(0,0,0);controls.target.set(0,-40,40);camera.position.set(-50,62,-160);camera.up.set(0,1,0);controls.update()};
-const lgView=()=>{follow=null;const m31=GAL.find(o=>o.name==='Andromeda Galaxy').v;controls.target.copy(m31).multiplyScalar(0.62);camera.position.copy(controls.target).add(new THREE.Vector3(2400,2100,-1500));camera.up.set(0,1,0);controls.update()};
-$('gMW').onclick=galHome;$('gLG').onclick=lgView;
+const lgView=()=>{follow=null;const m31=GAL.find(o=>o.name==='Andromeda Galaxy').v;controls.target.copy(m31).multiplyScalar(0.5).add(new THREE.Vector3(0,900,0));camera.position.copy(controls.target).add(new THREE.Vector3(2600,-700,-2000).setLength(7600));camera.up.set(0,1,0);controls.update()};
+const sunView=()=>{follow=null;controls.target.copy(SUNG);camera.position.copy(SUNG).add(new THREE.Vector3(-6,9,-16));camera.up.set(0,1,0);controls.update()};
+$('gSun').onclick=sunView;$('gMW').onclick=galHome;$('gLG').onclick=lgView;
 $('gLabels').onclick=e=>{galShow.labels=!galShow.labels;e.currentTarget.setAttribute('aria-pressed',galShow.labels)};
+$('gMess').onclick=e=>{galShow.messier=!galShow.messier;messG.visible=galShow.messier;e.currentTarget.setAttribute('aria-pressed',galShow.messier)};
 $('gArms').onclick=e=>{galShow.arms=!galShow.arms;MW.visible=galShow.arms;e.currentTarget.setAttribute('aria-pressed',galShow.arms)};
 const fmtLy=ly=>ly<1e6?Math.round(ly).toLocaleString()+' ly':f2(ly/1e6,2)+' million ly';
 const GKIND={hole:'Black hole at the centre of the Milky Way',nebula:'Nebula in the Milky Way',cluster:'Globular star cluster',satellite:'Dwarf galaxy orbiting the Milky Way',galaxy:'Galaxy in the Local Group'};
 function galInfo(){
  if(!sel)return`<h2>The Milky Way</h2><div class="kind">Our galaxy and its neighbours</div>
-  <p class="src">The Sun sits about 26,700 light-years from the centre, on a small arm called the Orion Spur, and takes about 230 million years to go round once.</p>
-  <p class="src">The Milky Way's shape is <b>illustrative</b>: we are inside it, so nobody has a picture from outside. The bar and the four main arms follow current maps, but their exact shape and number are still debated. The named objects and galaxies are at their <b>real</b> directions and distances.</p>
-  <p class="src">Distances are in light-years (ly). Use Local Group to zoom out to Andromeda and Triangulum, 2.5 million light-years away. Click any named object for details.</p>`;
+  <p class="src">The Sun is 26,700 light-years from the centre, on the Orion Spur, and goes round once every 230 million years.</p>
+  <p class="src">The Milky Way's shape is <b>illustrative</b>: we are inside it, so nobody has a picture from outside. The bar and arms follow current maps. Named objects and galaxies are at their <b>real</b> directions and distances.</p>
+  <p class="src">Small coloured dots are the 110 Messier objects; most crowd around the Sun. Use Around the Sun for their names, and Local Group for Andromeda and the far galaxies. Click anything for details; ly means light-years.</p>`;
+ if(sel.mes){const o=sel,rows=[['Distance',fmtLy(o.ly)],['Light left',o.ly<1e6?Math.round(o.ly).toLocaleString()+' years ago':f2(o.ly/1e6,1)+' million years ago'],['Galactic longitude',f2(o.l,1)+'°'],['Galactic latitude',f2(o.b,1)+'°']];
+  return`<h2>${o.name}${o.full?' · '+o.full:''}</h2><div class="kind">${o.type}, in Messier's catalogue</div>
+  ${o.far?`<p class="src" style="color:var(--ink)">Drawn just outside the Local Group, in its true direction. It is really about ${Math.round(o.ly/1e6)} million light-years away, ${Math.round(o.ly/2.54e6)} times farther than Andromeda.</p>`:''}
+  <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+  <p class="src">Real position: direction and distance from Wikipedia's List of Messier objects (the middle of the range of distances it gives).</p>
+  <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="clr">Clear</button></div>`}
  const o=sel,rows=[['Distance',fmtLy(o.ly)],['Its light left',o.ly<1e6?Math.round(o.ly).toLocaleString()+' years ago':f2(o.ly/1e6,2)+' million years ago'],
   o.size?['Size across',Math.round(o.size).toLocaleString()+' ly']:null,['Galactic longitude',f2(o.l,1)+'°'],['Galactic latitude',f2(o.b,1)+'°']].filter(Boolean);
- return`<h2>${o.name}</h2><div class="kind">${GKIND[o.galKind]}</div><p class="src" style="color:var(--ink)">${o.note}.</p>
+ return`<h2>${o.name}</h2><div class="kind">${GKIND[o.galKind]}${o.m?' · M'+o.m:''}</div><p class="src" style="color:var(--ink)">${o.note}.</p>
  <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
  <p class="src">Real position: direction from its catalogue position, distance from ${o.name==='Galactic centre'?'the GRAVITY instrument (2019)':o.galKind==='galaxy'||o.galKind==='satellite'?'Wikipedia\'s List of nearest galaxies':'published measurements'}.${o.galKind==='galaxy'&&o.size>50000?' Its drawn shape and tilt are only illustrative.':''}</p>
  <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="clr">Clear</button></div>`}
@@ -800,7 +934,7 @@ function buildRays(){for(const c of fut.craft){const p=c.path,a=p[p.length-1],b=
 stog('sFut','future',()=>{futRays.visible=starShow.future;drawFuture()});
 const MODES={solar:{scene,labels:labelsEl,tg:'solarTg',btn:'mSolar',home,note:solarNote},
  stars:{scene:sScene,labels:starLabelsEl,tg:'starTg',btn:'mStars',home:starHome,note:starNote,title:'Nearest stars',draw:drawStarLabels,pick:STARS},
- galaxy:{scene:gScene,labels:galLabelsEl,tg:'galTg',btn:'mGal',home:galHome,note:galNote,title:'Milky Way',draw:drawGalLabels,pick:GAL}};
+ galaxy:{scene:gScene,labels:galLabelsEl,tg:'galTg',btn:'mGal',home:galHome,note:galNote,title:'Milky Way',draw:drawGalLabels,pick:[...GAL,...MESS]}};
 const saved={};
 // each scale keeps its own camera and selection, so switching back returns to where you were
 function setMode(m){if(m===mode)return;saved[mode]={p:camera.position.clone(),t:controls.target.clone(),sel,follow};
