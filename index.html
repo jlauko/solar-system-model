@@ -101,8 +101,8 @@ select option{background:#0b1020}
   <li>Planets use JPL's approximate Keplerian elements with their per-century drift (Standish, "Keplerian Elements for Approximate Positions of the Major Planets"). They are good to a fraction of a degree between 1800 and 2050 and get rougher outside that range.</li>
   <li>Dwarf planets and comets use one set of osculating elements each from the <a href="https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html">JPL Small-Body Database</a>, fetched December 2026, moved forward as a simple two-body orbit. Pulls from Jupiter and the other planets, and comet outgassing, are ignored, so comet positions far from each element set's epoch (Halley's is from 1966, Hale-Bopp's is 2022) can be off by a lot, and a perihelion date can drift by days to weeks.</li>
   <li>Moons (23 major ones, from Earth's Moon to Pluto's Charon) show when you zoom in close to their planet. Their distances from the planet are exaggerated and square-root compressed so each system fits in a small space; directions are true. The Moon uses a short lunar series; the others use one set of JPL Horizons elements for 2027 with their known orbital periods, good to a few degrees within about ten years of 2027 and rougher further out. Small moons (Jupiter's and Saturn's many minor moons, Uranus's and Neptune's inner moons, Pluto's four small moons) are left out.</li>
-  <li>Spacecraft and space telescopes use daily positions from <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>, refreshed monthly and smoothly interpolated in between. Each one appears only for the dates Horizons covers (launch to end of mission, or to a predicted path for silent probes such as Pioneer and Voyager). Each probe's full path is drawn as a faint line.</li>
-  <li>Telescopes at the Sun-Earth L1 and L2 points sit only about 0.01 AU from Earth, so anything within 0.2 AU of Earth is drawn about six times farther from Earth than it really is, to keep it apart from Earth. Zoom in on Earth to see them. Hubble orbits Earth itself and is too close to show.</li>
+  <li>Spacecraft and space telescopes use daily positions from <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>, refreshed monthly and smoothly interpolated in between. Each one appears only for the dates Horizons covers (launch to end of mission, or to a predicted path for silent probes such as Pioneer and Voyager). Click a probe to see its whole path.</li>
+  <li>Telescopes at the Sun-Earth L1 and L2 points sit only about 0.01 AU from Earth, so telescopes within 0.2 AU of Earth are drawn about six times farther from Earth than it really is, to keep it apart from Earth. Zoom in on Earth to see them. Hubble orbits Earth itself and is too close to show.</li>
   <li>Body sizes are not to scale; every body is drawn as a point you can see. Distances are square-root compressed by default so the inner planets and Eris fit on one screen; switch on "True distances" for real proportions.</li>
   <li>Comet tails are drawn pointing away from the Sun, with a length chosen only to look right. Very long orbits (Hale-Bopp, Hyakutake, NEOWISE) are drawn only within 120 AU of the Sun.</li>
   <li>The reference plane is the ecliptic of J2000; "up" is ecliptic north. Time is treated as UTC, ignoring the roughly one minute difference from the time scale JPL uses.</li>
@@ -297,15 +297,16 @@ let moonOrbJD=null;
 function buildMoonOrbits(){moonOrbJD=jd;for(const sy of systems)for(const m of sy.ms){if(m.orbit)sy.grp.remove(m.orbit);
  m.orbit=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(moonOrbitKm(m,jd).map(p=>mOff(p,sy))),new THREE.LineBasicMaterial({color:new THREE.Color(MCOL[m.name]||'#9aa3b8'),transparent:true,opacity:0.3,depthWrite:false}));sy.grp.add(m.orbit)}}
 const CRAFT=[],COLORS={probe:'#8dffb4',telescope:'#ff9bd2'};let craftFetched='',craftErr='';
-// telescopes hug Earth's orbit, so only probes get a drawn path
-function buildPath(c){if(c.path)scene.remove(c.path);if(c.kind!=='probe')return;const n=c.d.length,pts=[];
- for(let k=0;k<n;k++){const v=[c.p[3*k],c.p[3*k+1],c.p[3*k+2]];pts.push(TC(v,posAU(BODIES[2],c.t0+c.d[k])))}
- c.path=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:new THREE.Color(c.color),transparent:true,opacity:0.3,depthWrite:false}));scene.add(c.path)}
+// a probe's path is drawn only while it is selected, from the interpolated track every 2 days so it stays smooth.
+// Telescopes hug Earth's orbit, so they get no path.
+function buildPath(c){if(c.path){scene.remove(c.path);c.path.geometry.dispose();c.path=null}if(c.kind!=='probe')return;
+ const end=c.d[c.d.length-1],pts=[];for(let t=0;;t=Math.min(end,t+2)){pts.push(T(craftState(c,c.t0+t).p));if(t>=end)break}
+ c.path=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:new THREE.Color(c.color),transparent:true,opacity:0.55,depthWrite:false}));c.path.visible=false;scene.add(c.path)}
 function buildOrbits(){buildMoonOrbits();for(const b of BODIES){if(b.orbit)scene.remove(b.orbit);const o=orbitAU(b,jd);b.orbitJD=jd;
- b.orbit=lineFrom(o.pts,new THREE.Color(b.color),b.kind==='planet'?0.38:0.28,o.closed);scene.add(b.orbit)}CRAFT.forEach(buildPath);buildRings()}
+ b.orbit=lineFrom(o.pts,new THREE.Color(b.color),b.kind==='planet'?0.38:0.28,o.closed);scene.add(b.orbit)}CRAFT.forEach(c=>{if(c.path)buildPath(c)});buildRings()}
 fetch('data/probes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{craftFetched=data.fetched||'';
- for(const c of data.craft){c.vs=c.v;c.v=null;c.color=COLORS[c.kind]||COLORS.probe;c.sprite=diamond(c.color,0.03);c.sprite.visible=false;scene.add(c.sprite);
-  c.label=mkLabel(c.name.replace(' Space Telescope',''),c.kind);c.label.style.display='none';CRAFT.push(c);buildPath(c)}
+ for(const c of data.craft){c.vs=c.v;c.v=null;c.color=COLORS[c.kind]||COLORS.probe;c.sprite=diamond(c.color,0.022);c.sprite.visible=false;scene.add(c.sprite);
+  c.label=mkLabel(c.name.replace(' Space Telescope',''),c.kind);c.label.style.display='none';CRAFT.push(c)}
  update();info()}).catch(e=>{craftErr='Spacecraft positions could not be loaded.';info()});
 const fmtDate=ms=>new Date(ms).toLocaleDateString(undefined,{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
 const isoDate=ms=>new Date(ms).toISOString().slice(0,10);
@@ -320,7 +321,7 @@ function craftInfo(c){const span=`${fmtDate(fromJD(c.t0))} to ${fmtDate(fromJD(c
  <p class="src">JPL Horizons, fetched ${craftFetched}. Path data ${span}, interpolated between daily samples.</p>`}
 function info(){const el=$('info');let h;
  if(!sel){const np=CRAFT.filter(c=>c.kind==='probe').length,nt=CRAFT.length-np;
-  h=`<h2>The solar system</h2><div class="kind">${BODIES.filter(b=>b.kind==='planet').length} planets, ${BODIES.filter(b=>b.kind==='dwarf').length} dwarf planets, ${BODIES.filter(b=>b.kind==='comet').length} comets, ${MOONS.length} moons${CRAFT.length?`, ${np} probe${np===1?'':'s'}, ${nt} space telescope${nt===1?'':'s'}`:''}</div><p class="src">Click any body for its distance, orbit and next perihelion. Comet tails show when a comet is within 5 AU of the Sun.${CRAFT.length?` Spacecraft show only on dates they were flying, ${CRAFT.filter(c=>c.v).length} of them on this date.`:''}${craftErr?' '+craftErr:''}</p>`}
+  h=`<h2>The solar system</h2><div class="kind">${BODIES.filter(b=>b.kind==='planet').length} planets, ${BODIES.filter(b=>b.kind==='dwarf').length} dwarf planets, ${BODIES.filter(b=>b.kind==='comet').length} comets, ${MOONS.length} moons${CRAFT.length?`, ${np} probe${np===1?'':'s'}, ${nt} space telescope${nt===1?'':'s'}`:''}</div><p class="src">Click any body for its distance, orbit and next perihelion. Comet tails show when a comet is within 5 AU of the Sun.${CRAFT.length?` Spacecraft show only on dates they were flying, ${CRAFT.filter(c=>c.v).length} of them on this date. Click a probe to see its path.`:''}${craftErr?' '+craftErr:''}</p>`}
  else if(sel.kind==='probe'||sel.kind==='telescope'){h=craftInfo(sel)+`<div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===sel}">${follow===sel?'Following':'Follow'}</button><button id="clr">Clear</button></div>`}
  else if(sel.kind==='moon'){const m=sel,p=m.rel,d=Math.hypot(...p),o=moonEl(m,jd);
   h=`<h2>${m.name}</h2><div class="kind">Moon of ${m.host.name}</div><dl><dt>From ${m.host.name}</dt><dd>${Math.round(d).toLocaleString()} km</dd><dt>Average distance</dt><dd>${Math.round(o.a).toLocaleString()} km</dd><dt>Orbital period</dt><dd>${f2(m.P,m.P<2?2:1)} days</dd><dt>Eccentricity</dt><dd>${f2(o.e,3)}</dd>${m.i>90?'<dt>Direction</dt><dd>retrograde</dd>':''}</dl><p class="src">${m.name==='Moon'?'Short lunar series (Meeus), good to about a tenth of a degree.':'JPL Horizons elements for 2027, kept fixed. Good to a few degrees within about ten years of 2027.'} Distances around ${m.host.name} are exaggerated and compressed so the moons are visible.</p>
@@ -349,7 +350,7 @@ function update(){const yr=new Date(fromJD(jd)).getUTCFullYear();
  if(Math.abs(jd-moonOrbJD)>20)buildMoonOrbits();
  const ea=BODIES[2].pos;
  for(const c of CRAFT){const st=craftState(c,jd);c.pos=st&&st.p;c.vel=st&&st.v;const on=show[c.kind];
-  if(st){c.v=TC(st.p,ea);c.sprite.position.copy(c.v)}else c.v=null;c.sprite.visible=on&&!!st;if(c.path)c.path.visible=on&&show.orbits}
+  if(st){c.v=c.kind==='telescope'?TC(st.p,ea):T(st.p);c.sprite.position.copy(c.v)}else c.v=null;c.sprite.visible=on&&!!st}
  // planet elements drift slowly: rebuild orbits when far from the last build
  if(Math.abs(jd-(BODIES[0].orbitJD||jd))>3650)buildOrbits();
  $('dateBig').textContent=fmtDate(fromJD(jd));$('dIn').value=isoDate(fromJD(jd));
@@ -398,8 +399,12 @@ function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
  for(const b of BODIES){const p=place(b.label,b.v,w,h,show[b.kind]);b.sx=p?p[0]:null;b.sy=p?p[1]:null;if(p&&!show.labels&&b!==sel)b.label.style.display='none';b.label.classList.toggle('sel',b===sel)}
  for(const sy of systems){const d=camera.position.distanceTo(sy.host.v),on=show.moon&&show[sy.host.kind]&&d<sy.R*12;sy.grp.visible=on;
   for(const m of sy.ms){m.orbit.visible=show.orbits;const p=place(m.label,m.v,w,h,on);m.sx=p?p[0]:null;m.sy=p?p[1]:null;if(p&&(!show.labels||d>sy.R*6)&&m!==sel)m.label.style.display='none';m.label.classList.toggle('sel',m===sel)}}
- for(const c of CRAFT){const p=c.v&&place(c.label,c.v,w,h,show[c.kind]);if(!p)c.label.style.display='none';c.sx=p?p[0]:null;c.sy=p?p[1]:null;if(p&&!show.labels&&c!==sel)c.label.style.display='none';c.label.classList.toggle('sel',c===sel)}
- place(sunLabel,sun.position,w,h,show.labels);
+ // spacecraft labels give way to planet labels and to each other, so the inner system stays readable; the dot stays
+ const boxes=[],hit=(x,y,wd)=>boxes.some(([bx,by,bw])=>Math.abs(y-by)<14&&x<bx+bw&&bx<x+wd),box=(x,y,t)=>[x+8,y,t.length*7];
+ const sp=place(sunLabel,sun.position,w,h,show.labels);if(sp)boxes.push(box(sp[0],sp[1],'Sun'));
+ for(const b of BODIES)if(b.sx!=null&&b.label.style.display!=='none')boxes.push(box(b.sx,b.sy,b.label.textContent));
+ for(const c of CRAFT){const want=c===sel&&show[c.kind];if(want&&!c.path)buildPath(c);if(c.path)c.path.visible=want;const p=c.v&&place(c.label,c.v,w,h,show[c.kind]);if(!p)c.label.style.display='none';c.sx=p?p[0]:null;c.sy=p?p[1]:null;
+  if(p&&c!==sel){const bx=box(p[0],p[1],c.label.textContent);if(!show.labels||hit(...bx))c.label.style.display='none';else boxes.push(bx)}c.label.classList.toggle('sel',c===sel)}
  if(spinM.visible){spinLabel.textContent='Turns once in '+spinText(follow)+(spinSlow?' (shown slowed)':'');const p=place(spinLabel,follow.v,w,h,true);if(p)spinLabel.style.transform=`translate(${p[0]+34}px,${p[1]+22}px)`}else spinLabel.style.display='none';
  RINGS.forEach((r,k)=>place(ringLabels[k],T([r*Math.SQRT1_2,-r*Math.SQRT1_2,0]),w,h,show.labels&&show.orbits&&(trueScale?r<=100:true)));
  requestAnimationFrame(frame)}
