@@ -102,7 +102,7 @@ select option{background:#0b1020}
    <button id="tKuiper" aria-pressed="true" title="The belt of icy bodies beyond Neptune">Kuiper belt</button>
    <button id="tOrbits" aria-pressed="true">Orbits</button>
    <button id="tLabels" aria-pressed="true">Labels</button>
-   <button id="tSky" aria-pressed="false" title="A cone from Earth over the part of the sky you can see from where you are">Your sky</button>
+   <button id="tSky" aria-pressed="false" title="A cone from Earth over the night sky you can see from where you are">Your sky</button>
    <button id="tScale" aria-pressed="false" title="Show true distances instead of square-root compressed ones">True distances</button>
   </div>
  <div class="sky" id="skyBox" hidden>
@@ -156,7 +156,7 @@ select option{background:#0b1020}
   <li>The Stars view's inset shows where Voyager 1 and 2 and Pioneer 10 and 11 will be over the next 150 years. It follows JPL Horizons' predicted paths while they last (to about 2059) and then moves each probe on from its last predicted state under the Sun's pull alone. At these distances nothing else changes their paths noticeably, so the positions should be good to a fraction of an AU. They are drawn at an AU scale because in 150 years even Voyager 1 gets only about 0.01 light-years from the Sun.</li>
   <li>The Galaxy view's Milky Way is an illustration, since we can only map it from inside: a bar, four main spiral arms (Norma and Outer, Scutum-Centaurus, Sagittarius-Carina, Perseus) and the Orion Spur, drawn from current maps whose details are still debated. The Sun is placed 26,700 light-years from the centre, as measured by the GRAVITY instrument in 2019. The named nebulae, clusters and galaxies are at their real directions and distances (galaxy distances from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_nearest_galaxies">List of nearest galaxies</a>); the shapes and tilts drawn for Andromeda and Triangulum are only roughly right.</li>
   <li>The Galaxy view also shows all 110 Messier objects at their real directions and distances (from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_Messier_objects">List of Messier objects</a>, using the middle of each distance range). Galaxies beyond the Local Group, 10 to 80 million light-years away, are drawn 3.8 million light-years out, just beyond the Local Group, in their true direction so they stay in view. None is within 25 light-years, so the Stars view has none.</li>
-  <li>"Your sky" draws a cone from Earth over the part of the sky more than 10° above the horizon at the latitude and longitude you enter, for the model's date and your device's local time, so it turns with Earth as time runs (try 1 hour/s). Lower than 10°, hills, trees and haze usually hide the view. The cone is light blue while the Sun is up and violet at night; with compressed distances its straight sides look curved. Sidereal time uses the standard IAU formula with precession undone in longitude only; refraction, and the Moon's small shift from where you stand on Earth, are ignored, so altitudes are good to about a degree. Your location is saved only in your browser and is never sent anywhere.</li>
+  <li>"Your sky" draws a cone from Earth over the part of the sky more than 10° above the horizon at the latitude and longitude you enter, for the model's date and your device's local time, so it turns with Earth as time runs (try 1 hour/s). Switching it on moves the time to 10 PM if it is not yet dark, so it shows the night sky; change the time to see other hours, and the time is kept as you step through days. Lower than 10°, hills, trees and haze usually hide the view. The cone is light blue while the Sun is up and violet at night; with compressed distances its straight sides look curved. Sidereal time uses the standard IAU formula with precession undone in longitude only; refraction, and the Moon's small shift from where you stand on Earth, are ignored, so altitudes are good to about a degree. Your location is saved only in your browser and is never sent anywhere.</li>
   <li>The reference plane is the ecliptic of J2000; "up" is ecliptic north. Time is treated as UTC, ignoring the roughly one minute difference from the time scale JPL uses.</li>
  </ul>
 </section>
@@ -767,22 +767,23 @@ function skyList(sunAlt){const E=BODIES[2].pos,moon=MOONS.find(m=>m.name==='Moon
  for(const b of BODIES)if(b!==BODIES[2]&&show[b.kind])add(b.name,b.pos.map((x,k)=>x-E[k]));
  for(const c of CRAFT)if(c.pos&&show[c.kind])add(c.name,c.pos.map((x,k)=>x-E[k]),true);
  items.sort((a,b)=>b[1].alt-a[1].alt);const nat=items.filter(x=>!x[2]),craft=items.filter(x=>x[2]);
- $('skyNow').innerHTML=`<p class="src" style="color:var(--ink)">${skyDay?'Daytime':sunAlt>-18?'Twilight':'Night'}: the Sun is ${Math.round(Math.abs(sunAlt))}° ${sunAlt>=0?'above':'below'} your horizon. The cone holds everything more than ${SKY_MIN}° up. It is drawn ${skyDay?'light blue by day':'violet at night'}${trueScale?'':', and curves because distances are compressed'}.</p>`+
+ $('skyNow').innerHTML=`<p class="src" style="color:var(--ink)">${skyDay?'Daytime':sunAlt>-18?'Twilight':'Night'}: the Sun is ${Math.round(Math.abs(sunAlt))}° ${sunAlt>=0?'above':'below'} your horizon. The cone holds everything more than ${SKY_MIN}° up. ${skyDay?"In daylight the Sun's glare hides nearly everything but the Moon and Venus; set a night time to see what is out. ":''}It is drawn ${skyDay?'light blue by day':'violet at night'}${trueScale?'':', and curves because distances are compressed'}.</p>`+
   (nat.length?`<div class="src" style="margin:0">In the cone now</div><ul>${nat.map(([n,r])=>`<li>${n}<span>${Math.round(r.alt)}° ${SHORT[Math.round(r.az/45)%8]}</span></li>`).join('')}</ul>`:'<p class="src">No Sun, Moon, planet or comet shown is in the cone.</p>')+
   (craft.length?`<p class="src">Spacecraft in the cone: ${craft.map(x=>x[0]).join(', ')}.</p>`:'')}
 function skyNoLoc(msg){$('skyNow').innerHTML=`<p class="src" style="color:var(--ink)">${msg||'Enter your latitude and longitude, or use your location, to draw the cone of sky you can see.'}</p>`}
-function setLoc(lat,lon){if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180)){skyNoLoc('Latitude must be between -90 and 90, longitude between -180 and 180.');return}
- loc={lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100};$('lat').value=loc.lat;$('lon').value=loc.lon;try{localStorage.setItem('ssm.location',JSON.stringify(loc))}catch(e){}lastSky=0;update();if(sel)info()}
+// the night sky is the one to look at: if it is not yet dark at the model's time, move to 10 PM local on the same date
+function toNight(){if(!skyOn||!loc||altAz(BODIES[2].pos.map(x=>-x),skyFrame(jd,loc.lat,loc.lon)).alt<-12)return;const d=new Date(fromJD(jd));d.setHours(22,0,0,0);setJD(toJD(d.getTime()))}
+function setLoc(lat,lon){const first=!loc;if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180)){skyNoLoc('Latitude must be between -90 and 90, longitude between -180 and 180.');return}
+ loc={lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100};$('lat').value=loc.lat;$('lon').value=loc.lon;try{localStorage.setItem('ssm.location',JSON.stringify(loc))}catch(e){}if(first)toNight();lastSky=0;update();if(sel)info()}
 if(loc){$('lat').value=loc.lat;$('lon').value=loc.lon}
 for(const id of ['lat','lon'])$(id).onchange=()=>{const a=parseFloat($('lat').value),b=parseFloat($('lon').value);if(isFinite(a)&&isFinite(b))setLoc(a,b)};
 $('geo').onclick=()=>{if(!navigator.geolocation){skyNoLoc('This browser cannot share its location. Type it in instead.');return}skyNoLoc('Finding your location…');
  navigator.geolocation.getCurrentPosition(p=>setLoc(p.coords.latitude,p.coords.longitude),()=>skyNoLoc('Your location was not shared. Type your latitude and longitude instead.'),{timeout:15000,maximumAge:864e5})};
-const localTime=()=>{const d=new Date(fromJD(jd));return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-const localISO=()=>{const d=new Date(fromJD(jd));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const localTime=()=>{const d=new Date(Math.round(fromJD(jd)/6e4)*6e4);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const localISO=()=>{const d=new Date(Math.round(fromJD(jd)/6e4)*6e4);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('tIn').onchange=e=>{const [h,m]=e.target.value.split(':').map(Number);if(!isFinite(h))return;const d=new Date(fromJD(jd));d.setHours(h,m||0,0,0);setJD(toJD(d.getTime()))};
 $('tSky').onclick=e=>{skyOn=!skyOn;e.currentTarget.setAttribute('aria-pressed',skyOn);$('skyBox').hidden=!skyOn;$('tIn').hidden=!skyOn;
- // asked for the daytime sky: when the Sun is down at the model's time, move to midday of the same local date
- if(skyOn&&loc&&altAz(BODIES[2].pos.map(x=>-x),skyFrame(jd,loc.lat,loc.lon)).alt<0){const d=new Date(fromJD(jd));d.setHours(12,0,0,0);setJD(toJD(d.getTime()))}
+ toNight();
  if(skyOn&&!loc)skyNoLoc();lastSky=0;update();if(sel)info()};
 let lastInfo=0;
 function update(){const yr=new Date(fromJD(jd)).getUTCFullYear();
@@ -800,7 +801,7 @@ function update(){const yr=new Date(fromJD(jd)).getUTCFullYear();
  // planet elements drift slowly: rebuild orbits when far from the last build
  if(Math.abs(jd-(BODIES[0].orbitJD||jd))>3650)buildOrbits();
  drawSky();
- const ms=fromJD(jd);$('dateBig').textContent=mode!=='solar'?MODES[mode].title:skyOn?new Date(ms).toLocaleString(undefined,{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}):fmtDate(ms);
+ const ms=fromJD(jd);$('dateBig').textContent=mode!=='solar'?MODES[mode].title:skyOn?new Date(Math.round(ms/6e4)*6e4).toLocaleString(undefined,{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}):fmtDate(ms);
  $('dIn').value=skyOn?localISO():isoDate(ms);if(skyOn&&document.activeElement!==$('tIn'))$('tIn').value=localTime();
  if(sel&&performance.now()-lastInfo>250){info();lastInfo=performance.now()}}
 function setJD(x){const lo=toJD(Date.UTC(1600,0,1)),hi=toJD(Date.UTC(2400,11,31));jd=Math.min(hi,Math.max(lo,x));update();if(sel)info()}
