@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Solar system model</title>
-<meta name="claude:search" content="An interactive 3D model of the solar system that shows the Sun, the eight planets, five dwarf planets, nine well known comets, 23 major moons, the Kuiper belt and 26 spacecraft and space telescopes at their computed positions for any date, plus zoomed-out views of the 26 nearest star systems and the Oort cloud, and of the Milky Way and the nearest galaxies. Drag to rotate, flip to view from below, scroll or pinch to zoom, and step or play time forward and back. Dark starfield look like a planetarium or orrery, with orbit lines, labels and a details panel for each body.">
+<meta name="claude:search" content="An interactive 3D model of the solar system that shows the Sun, the eight planets, five dwarf planets, nine well known comets, 23 major moons, the Kuiper belt and 26 spacecraft and space telescopes at their computed positions for any date, plus zoomed-out views of the star systems within 25 light-years and the Oort cloud, and of the Milky Way and the nearest galaxies. Drag to rotate, flip to view from below, scroll or pinch to zoom, and step or play time forward and back. Dark starfield look like a planetarium or orrery, with orbit lines, labels and a details panel for each body.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -25,6 +25,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,syst
 .lb.moon{color:#b9c2d4;font-size:12px;opacity:.75}
 .lb.ring{color:var(--dim);font-size:13px;opacity:.6}
 .lb.spin{color:#ffe2a8;font-size:12px;opacity:.9}
+.lb.gc{color:#ffcf6b;font-size:13px;opacity:.9}
 .lb.belt{color:#cdb99a;font-size:13px;opacity:.7;font-style:italic}
 .lb.helio{color:var(--comet);font-size:13px;opacity:.55}
 .lb.star{font-size:13px;opacity:.9}.lb.arm{color:#9fb6e0;font-size:12px;opacity:.55;font-style:italic}.lb.star.dim{font-size:12px;opacity:.6}
@@ -84,7 +85,7 @@ select option{background:#0b1020}
  </div>
  <div class="fut" id="fut" hidden><h3>Voyager and Pioneer over the next 150 years</h3><canvas id="futCv" aria-label="Paths of Voyager 1 and 2 and Pioneer 10 and 11 over the next 150 years"></canvas><div id="futKey"></div></div>
  <aside class="side" id="side">
-  <div class="mode" role="group" aria-label="Scale"><button id="mSolar" aria-pressed="true">Solar system</button><button id="mStars" aria-pressed="false" title="Zoom far out to the stars within 12.5 light-years">Stars</button><button id="mGal" aria-pressed="false" title="Zoom out to the Milky Way and the nearest galaxies">Galaxy</button></div>
+  <div class="mode" role="group" aria-label="Scale"><button id="mSolar" aria-pressed="true">Solar system</button><button id="mStars" aria-pressed="false" title="Zoom far out to the stars within 25 light-years">Stars</button><button id="mGal" aria-pressed="false" title="Zoom out to the Milky Way and the nearest galaxies">Galaxy</button></div>
   <div id="info"></div>
   <div class="tg" id="solarTg">
    <button id="tPlanets" aria-pressed="true">Planets</button>
@@ -136,7 +137,7 @@ select option{background:#0b1020}
   <li>Comet tails are drawn pointing away from the Sun, with a length chosen only to look right. Very long orbits (Hale-Bopp, Hyakutake, NEOWISE) are drawn only within 120 AU of the Sun.</li>
   <li>The Kuiper belt is drawn as 1,600 made-up points, not real objects, laid out like the real belt: most between 42 and 48 AU on low, near-circular orbits, plus the bodies trapped by Neptune at 39.4 AU (like Pluto) and 47.7 AU. Each point moves on its own orbit as time runs.</li>
   <li>The blue ring at 120 AU marks the heliopause, where the Sun's wind meets interstellar space, at about the distance where Voyager 1 (2012) and Voyager 2 (2018) crossed it. The real boundary is not a circle: it is stretched into a long tail on the side away from the Sun's motion.</li>
-  <li>The Nearest stars view shows all 26 star systems within 12.5 light-years, including brown dwarfs, at their true directions and distances, from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_nearest_stars">List of nearest stars</a> (Gaia and RECONS data). Directions are for the year 2000; the stars drift slowly, so the picture changes noticeably only over thousands of years. The Oort cloud has never been observed; its drawn size, about 2,000 to 100,000 AU, is a common estimate.</li>
+  <li>The Nearest stars view shows the star systems within 25 light-years (about 155 of them, including brown dwarfs, plus Vega and Fomalhaut just beyond), at their true directions and distances, from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_nearest_stars">List of nearest stars</a> and List of star systems within 20–25 light-years (Gaia and RECONS data). Faint, newly found brown dwarfs are still being added to these lists. The gold arrow points toward the galactic centre (Sagittarius A*). Directions are for the year 2000; the stars drift slowly, so the picture changes noticeably only over thousands of years. The Oort cloud has never been observed; its drawn size, about 2,000 to 100,000 AU, is a common estimate.</li>
   <li>The Stars view's inset shows where Voyager 1 and 2 and Pioneer 10 and 11 will be over the next 150 years. It follows JPL Horizons' predicted paths while they last (to about 2059) and then moves each probe on from its last predicted state under the Sun's pull alone. At these distances nothing else changes their paths noticeably, so the positions should be good to a fraction of an AU. They are drawn at an AU scale because in 150 years even Voyager 1 gets only about 0.01 light-years from the Sun.</li>
   <li>The Galaxy view's Milky Way is an illustration, since we can only map it from inside: a bar, four main spiral arms (Norma and Outer, Scutum-Centaurus, Sagittarius-Carina, Perseus) and the Orion Spur, drawn from current maps whose details are still debated. The Sun is placed 26,700 light-years from the centre, as measured by the GRAVITY instrument in 2019. The named nebulae, clusters and galaxies are at their real directions and distances (galaxy distances from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_nearest_galaxies">List of nearest galaxies</a>); the shapes and tilts drawn for Andromeda and Triangulum are only roughly right.</li>
   <li>The reference plane is the ecliptic of J2000; "up" is ecliptic north. Time is treated as UTC, ignoring the roughly one minute difference from the time scale JPL uses.</li>
@@ -254,7 +255,7 @@ const KUIPER=(()=>{let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647,out=
   else{a=47.7+0.4*(r()-0.5);e=0.1+0.25*r();i=15*Math.abs(r()-r())}
   out.push({a,e,i:i*DEG,om:r()*2*Math.PI,w:r()*2*Math.PI,M0:r()*360,n:KDEG/Math.pow(a,1.5)})}return out})();
 function kuiperAU(k,jd){const E=solveE((k.M0+k.n*(jd-2451545))*DEG,k.e);return rot(k.a*(Math.cos(E)-k.e),k.a*Math.sqrt(1-k.e*k.e)*Math.sin(E),k.i,k.om,k.w)}
-// Nearest star systems, within 12.5 light-years, from Wikipedia's "List of nearest stars" (Gaia / RECONS data), read December 2026.
+// Nearest star systems, within 25 light-years, from Wikipedia's "List of nearest stars" (Gaia / RECONS data), read December 2026.
 // name, other name, RA (h m s, J2000), Dec (d m s), distance (ly), spectral types, brightest V magnitude, constellation, note
 const STARS=[
  ['Proxima Centauri','Alpha Centauri C','14 29 43.0','-62 40 46',4.2465,['M5.5Ve'],11.09,'Centaurus','The closest star to the Sun. A small red dwarf that orbits Alpha Centauri A and B. It has at least one Earth-mass planet, Proxima b, in the zone where water could be liquid'],
@@ -282,7 +283,139 @@ const STARS=[
  ['GJ 1061','','03 35 59.7','-44 30 45',11.9839,['M5.5V'],13.09,'Horologium','A red dwarf with three known planets'],
  ['YZ Ceti','','01 12 30.6','-16 59 56',12.1222,['M4.5V'],12.02,'Cetus','A red dwarf with three small planets packed close to it'],
  ["Luyten's Star",'GJ 273','07 27 24.5','+05 13 33',12.3485,['M3.5V'],9.86,'Canis Minor','A red dwarf with a super-Earth planet'],
- ["Teegarden's Star",'','02 53 00.9','+16 52 53',12.4970,['M6.5V'],15.14,'Aries','A tiny red dwarf with Earth-mass planets, found only in 2003 despite being so close']
+ ["Teegarden's Star",'','02 53 00.9','+16 52 53',12.4970,['M6.5V'],15.14,'Aries','A tiny red dwarf with Earth-mass planets, found only in 2003 despite being so close'],
+ // 12.5 to 25 light-years: the same list (to 20 ly) and Wikipedia's "List of star systems within 20-25 light-years".
+ // Vega and Fomalhaut, just beyond 25, are added because they are so well known.
+ ["Kapteyn's Star",'','05 11 40.6','-45 01 06',12.8308,["M1.5VI"],8.84,'',"An old star from the Milky Way's halo, passing through our part of the disc at high speed"],
+ ["Lacaille 8760",'','21 17 15.3','-38 52 03',12.9472,["M0.0V"],6.67,'',"The brightest red dwarf in our sky, just too faint to see by eye"],
+ ["SCR 1845\u22126357",'','18 45 05.3','-63 57 48',13.0638,["M8.5V", "T6"],17.39,'',""],
+ ["Kruger 60",'','22 27 59.5','+57 41 45',13.0724,["M3.0V", "M4.0V"],9.79,'',""],
+ ["DENIS J1048\u22123956",'','10 48 14.7','-39 56 06',13.1932,["M8.5V"],17.39,'',""],
+ ["Ross 614",'','06 29 23.4','-02 48 50',13.363,["M4.5V", "M5.5V"],11.15,'',""],
+ ["UGPS J0722\u22120540",'','07 22 27.3','-05 40 30',13.43,["T9"],null,'',""],
+ ["Wolf 1061",'','16 30 18.1','-12 39 45',14.0500,["M3.0V"],10.07,'',"A red dwarf with three known planets, one near its temperate zone"],
+ ["Van Maanen's Star",'','00 49 09.9','+05 23 19',14.0718,["DZ7"],12.38,'',"The closest lone white dwarf, the burnt-out core of a star like the Sun"],
+ ["Gliese 1",'','00 05 24.4','-37 21 27',14.1747,["M1.5V"],8.55,'',""],
+ ["TZ Arietis",'','02 00 13.2','+13 03 08',14.5780,["M4.5V"],12.27,'',""],
+ ["Wolf 424",'','12 33 17.2','+09 01 15',14.595,["M5.5Ve", "M7Ve"],13.17,'',""],
+ ["Gliese 687",'','17 36 25.9','+68 20 21',14.8395,["M3.0V"],9.17,'',""],
+ ["Gliese 674",'','17 28 39.9','-46 53 43',14.8492,["M3.0V"],9.38,'',""],
+ ["LHS 292",'','10 48 12.6','-11 20 14',14.8706,["M6.5V"],15.60,'',""],
+ ["Gliese 440",'','11 45 42.9','-64 50 29',15.1226,["DQ6"],11.50,'',""],
+ ["GJ 1245",'','19 53 54.2','+44 24 55',15.2001,["M5.5V", "M6.0V", "M5.5"],13.46,'',""],
+ ["WISE 1741+2553",'','17 41 24.2','+25 53 19',15.22,["T9"],null,'',""],
+ ["Gliese 876",'','22 53 16.7','-14 15 49',15.2382,["M3.5V"],10.17,'',"The first red dwarf found to have a planet; it has four known planets"],
+ ["WISE 1639\u22126847",'','16 39 40.9','-68 47 46',15.336,["Y0.5"],null,'',""],
+ ["LHS 288",'','10 44 21.2','-61 12 36',15.7586,["M5.5V"],13.90,'',""],
+ ["GJ 1002",'','00 06 43.8','-07 32 22',15.8060,["M5.5V"],13.76,'',""],
+ ["DENIS 0255\u22124700",'','02 55 03.7','-47 00 52',15.877,["L7.5V"],null,'',""],
+ ["Groombridge 1618",'','10 11 22.1','+49 27 15',15.8857,["K7.0V"],6.59,'',"An orange dwarf just bright enough to see with binoculars"],
+ ["Gliese 412",'','11 05 28.6','+43 31 36',15.9969,["M1.0V", "M5.5V"],8.77,'',""],
+ ["AD Leonis",'','10 19 36.4','+19 52 10',16.1939,["M3.0V"],9.32,'',""],
+ ["Gliese 832",'','21 33 34.0','-49 00 32',16.2005,["M1.5V"],8.66,'',""],
+ ["Gliese 682",'','17 37 03.7','-44 19 09',16.3328,["M4V"],10.95,'',""],
+ ["Omicron2 Eridani",'','04 15 16.3','-07 39 10',16.3330,["K0.5V", "DA4", "M4V"],4.43,'',"Three stars: an orange dwarf, a white dwarf and a red dwarf. Also called 40 Eridani"],
+ ["EV Lacertae",'','22 46 49.7','+44 20 02',16.4761,["M3.5V"],10.22,'',""],
+ ["70 Ophiuchi",'','18 05 27.4','+02 29 59',16.7074,["K0V", "K5V"],4.21,'',"Two orange dwarfs that orbit each other every 88 years"],
+ ["Altair",'','19 50 47.0','+08 52 06',16.730,["A7IV-Vn"],0.77,'',"The twelfth brightest star in the night sky. It spins so fast that it is visibly flattened"],
+ ["EI Cancri",'','08 58 15.2','+19 45 47',16.800,["M5.5V", "M"],14.06,'',""],
+ ["WISE 1506+7027",'','15 06 52.4','+70 27 25',16.856,["T6"],null,'',""],
+ ["GJ 3379",'','06 00 03.5','+02 42 24',16.9861,["M3.5V"],11.31,'',""],
+ ["DENIS J0817\u22126155",'','08 17 30.1','-61 55 16',17.002,["T6"],null,'',""],
+ ["Gliese 445",'','11 47 41.4','+78 41 28',17.1368,["M3.5V"],10.79,'',"Voyager 1 will pass about 1.6 light-years from this star in about 40,000 years"],
+ ["2MASS J1540\u22125101",'','15 40 43.5','-51 01 36',17.3738,["M7V"],15.26,'',""],
+ ["2MASS 0939\u22122448",'','09 39 35.5','-24 48 28',17.41,["T8V", "T8V"],null,'',""],
+ ["GJ 3323",'','05 01 57.4','-06 56 46',17.5309,["M4V"],12.22,'',""],
+ ["Gliese 526",'','13 45 43.8','+14 53 29',17.7263,["M1V"],8.46,'',""],
+ ["WISE 0350\u22125658",'','03 50 00.3','-56 58 30',17.84,["Y1"],null,'',""],
+ ["Stein 2051",'','04 31 11.5','+58 58 37',17.9925,["M4V", "DC5"],11.04,'',""],
+ ["2MASS J1114\u22122618",'','11 14 51.3','-26 18 24',18.20,["T7.5"],null,'',""],
+ ["Gliese 251",'','06 54 49.0','+33 16 05',18.2146,["M3V"],10.02,'',""],
+ ["LP 816-60",'','20 52 33.0','-16 58 29',18.3305,["M3.5V"],11.50,'',""],
+ ["LSR J1835+3259",'','18 35 37.9','+32 59 55',18.5534,["M8.5V"],18.27,'',""],
+ ["Gliese 205",'','05 31 27.4','-03 40 38',18.6042,["M1V"],7.95,'',""],
+ ["2MASS J0415\u22120935",'','04 15 19.5','-09 35 07',18.62,["T8"],null,'',""],
+ ["Gliese 229",'','06 10 34.6','-21 51 53',18.7906,["M1.5V", "T7", "T8"],8.14,'',"A red dwarf with the first brown dwarf ever photographed, which turned out to be a pair"],
+ ["Alsafi",'','19 32 21.6','+69 39 40',18.7993,["K0V"],4.67,'',"A Sun-like orange dwarf, also called Sigma Draconis"],
+ ["Ross 47",'','05 42 09.3','+12 29 21',18.8883,["M4V"],11.57,'',""],
+ ["WISE 1541\u22122250",'','15 41 51.6','-22 50 25',18.93,["Y0.5"],null,'',""],
+ ["Gliese 570",'','14 57 28.0','-21 24 56',19.1987,["K4V", "M1.5V", "M", "T7.5"],5.64,'',"Four objects: an orange dwarf, two red dwarfs and a brown dwarf"],
+ ["Gliese 693",'','17 46 32.4','-57 19 09',19.2078,["M3V"],10.76,'',""],
+ ["Gliese 754",'','19 20 48.0','-45 33 30',19.2724,["M4V"],12.23,'',""],
+ ["Gliese 908",'','23 49 12.5','+02 24 04',19.2745,["M1V"],8.98,'',""],
+ ["Gliese 752",'','19 16 55.3','+05 10 08',19.2922,["M2.5V", "M8V"],9.10,'',""],
+ ["Gliese 588",'','15 32 12.9','-41 16 32',19.2996,["M2.5V"],9.31,'',""],
+ ["Eta Cassiopeiae",'','00 49 06.3','+57 48 55',19.3314,["G0V", "K7V"],3.46,'',"A Sun-like yellow star with an orange companion"],
+ ["36 Ophiuchi",'','17 15 20.9','-26 36 09',19.4185,["K1.5V", "K1V", "K5V"],5.07,'',"Three orange dwarfs"],
+ ["YZ Canis Minoris",'','07 44 40.2','+03 33 09',19.5330,["M4V"],11.19,'',""],
+ ["GJ 1005",'','00 15 28.1','-16 08 02',19.577,["M3.5V", "M"],11.60,'',""],
+ ["HR 7703",'','20 11 11.9','-36 06 04',19.609,["K2.5V", "M4V"],5.31,'',"An orange dwarf with a red dwarf companion"],
+ ["82 G. Eridani",'','03 19 55.7','-43 04 11',19.7045,["G8V"],4.26,'',"A Sun-like star with several known planets"],
+ ["Gliese 268",'','07 10 01.8','+38 31 46',19.7414,["M4.5V", "M"],12.05,'',""],
+ ["Delta Pavonis",'','20 08 43.6','-66 10 55',19.893,["G8IV"],3.55,'',"One of the most Sun-like stars nearby, a little older than the Sun"],
+ ["SIMP J0136+0933",'','01 36 56.5','+09 33 47',19.955,["T2.5"],null,'',""],
+ ["2MASS 0937+2931",'','09 37 34.9','+29 31 41',19.5,["T7"],null,'',""],
+ ["Gliese 784",'','20 13 53.4','-45 09 50',20.1062,["M0V"],7.97,'',""],
+ ["WISE J2209+2711",'','22 09 05.7','+27 11 44',20.17,["Y0"],null,'',""],
+ ["G 240-72",'','17 48 08.2','+70 52 35',20.2588,["DXP9"],14.22,'',""],
+ ["Gliese 555",'','14 34 16.8','-12 31 10',20.3947,["M4.0V"],10.3,'',""],
+ ["EQ Pegasi",'','23 31 52.2','+19 56 14',20.4277,["M3.5V", "M4.5V"],10.35,'',""],
+ ["Gliese 581",'','15 19 26.8','-07 43 20',20.5494,["M3.0V"],10.56,'',"A red dwarf with several known planets"],
+ ["WISE 1405+5534",'','14 05 18.3','+55 34 21',20.62,["Y0.5"],null,'',""],
+ ["ADS 7251",'','09 14 22.8','+52 41 12',20.6575,["M0V", "K7V"],7.64,'',""],
+ ["LHS 2090",'','09 00 23.6','+21 50 05',20.7388,["M6.5V"],16.10,'',""],
+ ["Furuhjelm 46",'','17 12 07.9','+45 39 57',20.82,["M3V", "M3.5V"],9.93,'',""],
+ ["2MASS 1503+2525",'','15 03 19.6','+25 25 20',20.94,["T5.5"],null,'',""],
+ ["LP 944-20",'','03 39 35.2','-35 25 44',20.9615,["M9V"],18.69,'',""],
+ ["LP 658-2",'','05 55 09.5','-04 10 07',21.0102,["DZ11"],14.45,'',""],
+ ["GL Virginis",'','12 18 59.4','+11 07 34',21.0832,["M5Ve"],13.79,'',""],
+ ["Gliese 625",'','16 25 24.6','+54 18 15',21.1309,["M2.0V"],10.17,'',""],
+ ["V1054 Ophiuchi",'','16 55 25.2','-08 19 21',21.1961,["M3V", "M4Ve", "M4Ve", "M3.5V", "M7.0V"],9.74,'',""],
+ ["GJ 1128",'','09 42 46.3','-68 53 06',21.2121,["M4.0V"],12.78,'',""],
+ ["HD 219134",'','23 13 17.0','+57 10 06',21.3364,["K3V"],5.57,'',"An orange dwarf with at least five planets, some of them rocky"],
+ ["WISE 0825+2805",'','08 25 07.4','+28 05 49',21.37,["Y0.5"],null,'',""],
+ ["WISE 0410+1502",'','04 10 22.8','+15 02 47',21.56,["Y0"],null,'',""],
+ ["WISE J0521+1025",'','05 21 26.4','+10 25 27',21.71,["T7.5"],null,'',""],
+ ["GJ 3737",'','12 38 49.1','-38 22 53',21.7324,["M4.5V"],12.74,'',""],
+ ["Gliese 408",'','11 00 04.3','+22 49 59',22.0081,["M3.0V"],10.02,'',""],
+ ["Xi Bo\u00f6tis",'','14 51 23.4','+19 06 02',22.0109,["G8Ve", "K4Ve"],4.70,'',"Two young Sun-like stars orbiting each other"],
+ ["Gliese 299",'','08 11 57.6','+08 46 22',22.079,["M4.5V"],12.83,'',""],
+ ["GJ 3522",'','08 58 56.3','+08 28 26',22.08,["M3.5V", "M", "M"],10.92,'',""],
+ ["Gliese 829",'','21 29 36.8','+17 38 36',22.1129,["M3", "M", "M"],10.30,'',""],
+ ["Scholz's Star",'','07 20 03.3','-08 46 50',22.17,["M9.5", "T5.5"],18.3,'',"A dim red dwarf and brown dwarf pair that passed through the outer Oort cloud about 70,000 years ago"],
+ ["WISE 1928+2356",'','19 28 41.5','+23 56 02',22.28,["T6"],null,'',""],
+ ["WISE J0254+0223",'','02 54 09.6','+02 23 59',22.32,["T8"],null,'',""],
+ ["LTT 1445",'','03 01 51.4','-16 35 36',22.3867,["M3.0", "M3.5", "M"],11.22,'',"Three red dwarfs; one has a rocky planet"],
+ ["Gliese 880",'','22 56 34.8','+16 33 12',22.3973,["M2.0V"],8.64,'',""],
+ ["CWISE J1055+5443",'','10 55 12.1','+54 43 28',22.5,["Y0"],null,'',""],
+ ["Gliese 402",'','10 50 52.0','+06 48 29',22.7225,["M5.0V"],11.68,'',""],
+ ["Gliese 393",'','10 28 55.6','+00 50 28',22.9534,["M2.5V"],9.65,'',""],
+ ["Gliese 809",'','20 53 19.8','+62 09 16',22.9600,["M2.0V"],8.60,'',""],
+ ["LSPM J2146+3813",'','21 46 22.1','+38 13 05',22.9858,["M5V"],null,'',""],
+ ["LHS 3003",'','14 56 38.3','-28 09 47',23.003,["M7.0V"],17.14,'',""],
+ ["WISE 2056+1459",'','20 56 28.9','+14 59 54',23.16,["Y0"],null,'',""],
+ ["GJ 1068",'','04 10 28.1','-53 36 08',23.1816,["M4.5"],13.58,'',""],
+ ["WISE J0049+2151",'','00 49 45.6','+21 51 20',23.23,["T8.5"],null,'',""],
+ ["GJ 1286",'','23 35 10.5','-02 23 21',23.4074,["M5.5V"],14.69,'',""],
+ ["Gliese 105",'','02 36 04.9','+06 53 13',23.5599,["K3V", "M4.5V", "M6V"],5.82,'',"An orange dwarf with two red dwarf companions"],
+ ["2MASS J0835\u22120819",'','08 35 42.6','-08 19 24',23.581,["L5"],null,'',""],
+ ["GJ 4274",'','22 23 07.0','-17 36 26',23.5955,["M4.5Ve"],13.30,'',""],
+ ["Gliese 667",'','17 18 57.2','-34 59 23',23.6232,["K3V", "K5V", "M1.5V"],7.07,'',"Three stars; the smallest, Gliese 667 C, has planets in its temperate zone"],
+ ["WISE 0607+2429",'','06 07 38.7','+24 29 54',23.624,["L8"],null,'',""],
+ ["WISE 0313+7807",'','03 13 26.0','+78 07 44',24.05,["T8.5"],null,'',""],
+ ["2MASS 1507\u22121627",'','15 07 47.7','-16 27 39',24.169,["L5.5"],null,'',""],
+ ["HD 4628",'','00 48 23.0','+05 16 50',24.250,["K2.5V"],5.75,'',"An orange dwarf, visible by eye from dark places"],
+ ["Beta Hydri",'','00 25 45.1','-77 15 15',24.327,["G2IV"],2.79,'',"An old Sun-like star, a glimpse of what the Sun will become"],
+ ["WISE J2000+3629",'','20 00 50.2','+36 29 50',24.45,["T8"],null,'',""],
+ ["GJ 3991",'','17 09 32.0','+43 40 49',24.784,["M3.5V", "D"],13.67,'',""],
+ ["107 Piscium",'','01 42 29.8','+20 16 07',24.805,["K1V"],5.24,'',"An orange dwarf visible by eye from dark places"],
+ ["G 141-36",'','18 48 17.5','+07 41 21',24.8445,["M6V"],null,'',""],
+ ["Gliese 514",'','13 29 59.8','+10 22 38',24.8782,["M1.0V"],9.02,'',""],
+ ["WISE 1738+2732",'','17 38 35.5','+27 32 59',24.92,["Y0"],null,'',""],
+ ["GJ 4053",'','18 18 57.2','+66 11 33',24.9254,["M4.5V"],13.46,'',""],
+ ["WISE J2354+0240",'','23 54 02.8','+02 40 14',24.97,["Y1"],null,'',""],
+ ["Vega",'','18 36 56.3','+38 47 01',25.04,["A0V"],0.03,'',"The fifth brightest star in the night sky. It was the pole star 12,000 years ago and will be again. Just past 25 light-years, included because it is so well known"],
+ ["Fomalhaut",'','22 57 39.0','-29 37 20',25.13,["A3V", "K4Ve", "M4V"],1.16,'',"A bright white star with a ring of dusty debris, and two distant red and orange dwarf companions. Just past 25 light-years, included because it is so well known"]
 ].map(([name,aka,ra,dec,ly,sp,mag,con,note])=>{const h=ra.split(' ').map(Number),d=dec.split(' ').map(Number),sg=dec[0]==='-'?-1:1;
  const raR=(h[0]+h[1]/60+h[2]/3600)*15*DEG,deR=sg*(Math.abs(d[0])+d[1]/60+d[2]/3600)*DEG,eps=23.4392911*DEG;
  const x=Math.cos(deR)*Math.cos(raR),y=Math.cos(deR)*Math.sin(raR),z=Math.sin(deR);
@@ -505,14 +638,22 @@ const E3=d=>new THREE.Vector3(d[0],d[2],-d[1]);
 const starGrid=new THREE.Group();sScene.add(starGrid);
 {const seg=[],feet=[];
  for(const st of STARS){st.v=E3(st.dir).multiplyScalar(st.ly*LY);const t=st.sp[0][0];st.color=SPCOL[t]||'#ffffff';
-  st.sprite=glow(st.color,{A:.07,F:.062,G:.056,K:.05,M:.036}[t]||.03);st.sprite.position.copy(st.v);sScene.add(st.sprite);
+  st.notable=!!st.note||(st.mag!=null&&st.mag<6);st.sprite=glow(st.color,st.notable?{A:.07,F:.062,G:.056,K:.05,M:.036,D:.03}[t]||.026:{K:.026,M:.02}[t]||.016);if(!st.notable)st.sprite.material.opacity=0.75;st.sprite.position.copy(st.v);sScene.add(st.sprite);
   st.label=mkLabel(st.name,'star'+(st.mag==null||st.mag>9?' dim':''),starLabelsEl);
   seg.push(st.v.clone(),new THREE.Vector3(st.v.x,0,st.v.z));feet.push(new THREE.Vector3(st.v.x,0,st.v.z))}
- starGrid.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),new THREE.LineBasicMaterial({color:0x8090b0,transparent:true,opacity:0.3,depthWrite:false})));
- starGrid.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(feet),new THREE.PointsMaterial({color:0x8090b0,size:3,sizeAttenuation:false,transparent:true,opacity:0.5})));
- for(const r of [5,10]){const pts=[];for(let k=0;k<160;k++){const t=k/160*Math.PI*2;pts.push(new THREE.Vector3(r*LY*Math.cos(t),0,r*LY*Math.sin(t)))}
+ starGrid.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),new THREE.LineBasicMaterial({color:0x8090b0,transparent:true,opacity:0.16,depthWrite:false})));
+ starGrid.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(feet),new THREE.PointsMaterial({color:0x8090b0,size:2,sizeAttenuation:false,transparent:true,opacity:0.35})));
+ for(const r of [5,10,15,20,25]){const pts=[];for(let k=0;k<160;k++){const t=k/160*Math.PI*2;pts.push(new THREE.Vector3(r*LY*Math.cos(t),0,r*LY*Math.sin(t)))}
   starGrid.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x8090b0,transparent:true,opacity:0.16,depthWrite:false})))}}
-const sRingLabels=[5,10].map(r=>({r,el:mkLabel(r+' light-years','ring',starLabelsEl)}));
+// direction of the galactic centre (Sagittarius A*, RA 17h 45m 40s, Dec -29 00 28), turned into the ecliptic frame like the stars
+const gcDir=(()=>{const ra=hms('17 45 40.04'),de=dms('-29 00 28.1'),eps=23.4392911*DEG,x=Math.cos(de)*Math.cos(ra),y=Math.cos(de)*Math.sin(ra),z=Math.sin(de);
+ return E3([x,Math.cos(eps)*y+Math.sin(eps)*z,-Math.sin(eps)*y+Math.cos(eps)*z]).normalize()})();
+const gcArrow=new THREE.Group();{const len=29*LY,mat=new THREE.LineDashedMaterial({color:0xffcf6b,dashSize:2,gapSize:1.4,transparent:true,opacity:0.8,depthWrite:false});
+ const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([gcDir.clone().multiplyScalar(2*LY),gcDir.clone().multiplyScalar(len)]),mat);l.computeLineDistances();gcArrow.add(l);
+ const cone=new THREE.Mesh(new THREE.ConeGeometry(1.6,5,16),new THREE.MeshBasicMaterial({color:0xffcf6b,transparent:true,opacity:0.9}));
+ cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),gcDir);cone.position.copy(gcDir).multiplyScalar(len+2.5);gcArrow.add(cone);sScene.add(gcArrow)}
+const gcLabel=mkLabel('Toward the galactic centre, 26,700 ly','gc',starLabelsEl);
+const sRingLabels=[5,10,15,20,25].map(r=>({r,el:mkLabel(r+' ly','ring',starLabelsEl)}));
 // Oort cloud: its size is only estimated, from about 2,000 to 100,000 AU; the inner part is denser
 const OORT=(()=>{let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647,n=2600,a=new Float32Array(n*3);
  for(let k=0;k<n;k++){const inner=r()<0.45,au=inner?2000*Math.pow(10,r()*1):20000+80000*Math.cbrt(r()),R=au/AU_PER_LY*LY,u=r()*2-1,t=r()*Math.PI*2,q=Math.sqrt(1-u*u);
@@ -528,29 +669,32 @@ function drawStarLabels(w,h){drawFuture();const boxes=[],box=(x,y,t)=>[x+8,y,t.l
  const sp=place(sSunLabel,sSun.position,w,h,true);if(sp)boxes.push(box(sp[0],sp[1],'Sun'));
  if(sel){const p=place(sel.label,sel.v,w,h,true);if(p)boxes.push(box(p[0],p[1],sel.name))}
  for(const st of byBright){const p=place(st.label,st.v,w,h,true);st.sx=p?p[0]:null;st.sy=p?p[1]:null;st.label.classList.toggle('sel',st===sel);
-  if(p&&st!==sel){const bx=box(p[0],p[1],st.name);if(!starShow.labels||hit(...bx))st.label.style.display='none';else boxes.push(bx)}}
+  if(p&&st!==sel){const bx=box(p[0],p[1],st.name);if(!starShow.labels||!(st.notable||camera.position.distanceTo(st.v)<45)||hit(...bx))st.label.style.display='none';else boxes.push(bx)}}
  for(const {r,el} of sRingLabels)place(el,new THREE.Vector3(r*LY*Math.SQRT1_2,0,r*LY*Math.SQRT1_2),w,h,starShow.grid&&starShow.labels);
- place(oortLabel,new THREE.Vector3(0,1.62*LY,0),w,h,starShow.oort&&starShow.labels);}
+ place(oortLabel,new THREE.Vector3(0,1.62*LY,0),w,h,starShow.oort&&starShow.labels);
+ place(gcLabel,gcDir.clone().multiplyScalar(31*LY),w,h,starShow.labels);}
 function markStar(){if(selLine){sScene.remove(selLine);selLine.geometry.dispose();selLine=null}
  if(mode==='stars'&&sel&&sel.kind==='star'){selLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),sel.v]),new THREE.LineBasicMaterial({color:new THREE.Color(sel.color),transparent:true,opacity:0.5,depthWrite:false}));sScene.add(selLine)}}
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 function starInfo(){markStar();
- if(!sel)return`<h2>The Sun's neighbours</h2><div class="kind">${STARS.length} star systems within 12.5 light-years</div>
+ if(!sel)return`<h2>The Sun's neighbours</h2><div class="kind">${STARS.length} star systems within about 25 light-years</div>
   <p class="src">Distances here are true. One light-year is about 63,000 AU, so everything in the solar system view, out to the Kuiper belt and the heliopause, would fit inside the Sun's dot.</p>
   <p class="src">The blue haze is the Oort cloud, the far-off home of long-period comets. Nobody has seen it directly; it may reach 1.6 light-years. Each star has a line down to the plane of Earth's orbit, to show how far above or below it the star sits.</p>
+  <p class="src">Only well-known stars are labelled; the rest get their names when you zoom in close or click them. The gold arrow points to the centre of the Milky Way, 26,700 light-years away.</p>
   <p class="src">Click a star for details. Double-click to centre on it.</p>`;
  const s=sel,n=s.sp.length,types=s.sp.map(x=>x[0]),brown=types.every(t=>'LTY'.includes(t));
- const kind=n===1?cap(SPNAME[types[0]]||'star'):`${n===2?'Two':'Three'} ${brown?'brown dwarfs':'stars'}${types.includes('D')?', one a white dwarf':''}${!brown&&types.some(t=>'LTY'.includes(t))?', two of them brown dwarfs':''}`;
+ const NUM=['','One','Two','Three','Four','Five'],nb=types.filter(t=>'LTY'.includes(t)).length;
+ const kind=n===1?cap(SPNAME[types[0]]||'star'):`${NUM[n]} ${brown?'brown dwarfs':'stars'}${types.includes('D')?', one a white dwarf':''}${!brown&&nb?(nb===1?', one a brown dwarf':`, ${NUM[nb].toLowerCase()} of them brown dwarfs`):''}`;
  const yrs=s.ly*9.4607e12/17/31557600;
  const rows=[['Distance',f2(s.ly,2)+' light-years'],['In AU',Math.round(s.ly*AU_PER_LY/1000).toLocaleString()+',000 AU'],['Its light left',f2(s.ly,1)+' years ago'],
-  ['Spectral type',s.sp.join(' + ')],['Magnitude',s.mag==null?'infrared only':f2(s.mag,1)+(s.mag<6?', naked eye':'')],['Constellation',s.con],
-  ['Voyager 1 would take',Math.round(yrs/1000).toLocaleString()+',000 years']];
- return`<h2>${s.name}</h2><div class="kind">${kind}${s.aka?' · '+s.aka:''}</div><p class="src" style="color:var(--ink)">${s.note}.</p>
+  ['Spectral type',s.sp.join(' + ')],['Magnitude',s.mag==null?'infrared only':f2(s.mag,1)+(s.mag<6?', naked eye':'')],s.con?['Constellation',s.con]:null,
+  ['Voyager 1 would take',Math.round(yrs/1000).toLocaleString()+',000 years']].filter(Boolean);
+ return`<h2>${s.name}</h2><div class="kind">${kind}${s.aka?' · '+s.aka:''}</div>${s.note?`<p class="src" style="color:var(--ink)">${s.note}.</p>`:''}
  <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
  <p class="src">Position and distance from Wikipedia's List of nearest stars (Gaia and RECONS data). Directions are for the year 2000.</p>
  <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="clr">Clear</button></div>`}
-const solarNote=$('note').textContent,starNote='Every star system within 12.5 light-years of the Sun, at true distances. Up is ecliptic north, as in the solar system view. Drag to rotate, scroll to zoom, click a star for details.';
-const starHome=()=>{follow=null;controls.target.set(0,0,0);camera.position.set(0,105,245);camera.up.set(0,1,0);controls.update()};
+const solarNote=$('note').textContent,starNote='Every star system within about 25 light-years of the Sun, at true distances. Up is ecliptic north, as in the solar system view. Drag to rotate, scroll to zoom, click a star for details.';
+const starHome=()=>{follow=null;controls.target.set(0,0,0);camera.position.set(0,230,560);camera.up.set(0,1,0);controls.update()};
 // ---- galaxy view: 1 unit = 1,000 light-years, galactic centre at the origin, galactic north up
 const galLabelsEl=$('galLabels'),gScene=new THREE.Scene();gScene.add(new THREE.Points(BG.geometry,BG.material));
 const GC=GAL[0].h,G3=h=>new THREE.Vector3(h[0]-GC[0],h[2]-GC[2],-(h[1]-GC[1]));

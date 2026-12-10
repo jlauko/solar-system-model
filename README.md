@@ -1,6 +1,6 @@
 # Solar system model
 
-A browser-based, interactive 3D model of the solar system. It shows the planets, dwarf planets, well-known comets, major moons, the Kuiper belt and spacecraft at their positions for a chosen date. You can rotate, flip and zoom the view. A scale switch zooms out to the star systems within 12.5 light-years and the Oort cloud ("Nearest stars"), and to the Milky Way and the Local Group ("Galaxy").
+A browser-based, interactive 3D model of the solar system. It shows the planets, dwarf planets, well-known comets, major moons, the Kuiper belt and spacecraft at their positions for a chosen date. You can rotate, flip and zoom the view. A scale switch zooms out to the star systems within 25 light-years and the Oort cloud ("Nearest stars"), and to the Milky Way and the Local Group ("Galaxy").
 
 ## Run it
 
