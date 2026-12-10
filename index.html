@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Solar system model</title>
-<meta name="claude:search" content="An interactive 3D model of the solar system that shows the Sun, the eight planets, five dwarf planets, nine well known comets, 23 major moons, the Kuiper belt and 26 spacecraft and space telescopes at their computed positions for any date, plus zoomed-out views of the star systems within 25 light-years and the Oort cloud, and of the Milky Way and the nearest galaxies. Drag to rotate, flip to view from below, scroll or pinch to zoom, and step or play time forward and back. Dark starfield look like a planetarium or orrery, with orbit lines, labels and a details panel for each body.">
+<meta name="claude:search" content="An interactive 3D model of the solar system that shows the Sun, the eight planets, five dwarf planets, nine well known comets, 15 notable asteroids and the asteroid belt, 23 major moons, the Kuiper belt and 26 spacecraft and space telescopes at their computed positions for any date, plus zoomed-out views of the star systems within 25 light-years and the Oort cloud, and of the Milky Way and the nearest galaxies. Drag to rotate, flip to view from below, scroll or pinch to zoom, and step or play time forward and back. Dark starfield look like a planetarium or orrery, with orbit lines, labels and a details panel for each body.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
    PICTURE: the full-bleed 3D scene, orbits as fine lines, bodies as glowing points.
    COLOUR and TYPE: deep space #04060c, starlight ink, sun amber accent, icy cyan comets; Jost.
    LAYOUT: scene fills the screen; date top left, details right, time bar bottom; stacks below 700px. */
-:root{color-scheme:dark;--bg:#04060c;--panel:rgba(10,14,26,.82);--line:rgba(160,180,220,.18);--ink:#e7ecf6;--dim:#94a0b8;--sun:#ffb547;--comet:#7fd8ff;--dwarf:#c9b8ff;--probe:#8dffb4;--scope:#ff9bd2}
+:root{color-scheme:dark;--bg:#04060c;--panel:rgba(10,14,26,.82);--line:rgba(160,180,220,.18);--ink:#e7ecf6;--dim:#94a0b8;--sun:#ffb547;--comet:#7fd8ff;--dwarf:#c9b8ff;--probe:#8dffb4;--scope:#ff9bd2;--asteroid:#e3c58f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
 .wrap{position:relative;height:100vh;height:100dvh;min-height:560px;overflow:hidden}
@@ -21,7 +21,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,syst
 .stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;font-size:13px;white-space:nowrap;color:var(--ink);opacity:.85;text-shadow:0 0 4px #000,0 0 2px #000;transform:translate(-50%,-50%)}
-.lb.dwarf{color:var(--dwarf)}.lb.comet{color:var(--comet)}.lb.probe{color:var(--probe);font-size:12px}.lb.telescope{color:var(--scope);font-size:12px}.lb.sel{opacity:1;font-weight:600}
+.lb.dwarf{color:var(--dwarf)}.lb.comet{color:var(--comet)}.lb.probe{color:var(--probe);font-size:12px}.lb.telescope{color:var(--scope);font-size:12px}.lb.asteroid{color:var(--asteroid);font-size:12px}.lb.sel{opacity:1;font-weight:600}
 .lb.moon{color:#b9c2d4;font-size:12px;opacity:.75}
 .lb.ring{color:var(--dim);font-size:13px;opacity:.6}
 .lb.spin{color:#ffe2a8;font-size:12px;opacity:.9}
@@ -96,6 +96,7 @@ select option{background:#0b1020}
    <button id="tPlanets" aria-pressed="true">Planets</button>
    <button id="tDwarfs" aria-pressed="true">Dwarf planets</button>
    <button id="tComets" aria-pressed="true">Comets</button>
+   <button id="tAst" aria-pressed="true" title="Notable asteroids, the main asteroid belt and Jupiter's Trojan asteroids">Asteroids</button>
    <button id="tProbes" aria-pressed="true" title="Spacecraft exploring the solar system">Probes</button>
    <button id="tScopes" aria-pressed="true" title="Space telescopes near Earth">Telescopes</button>
    <button id="tMoons" aria-pressed="true" title="Moons appear when you zoom in close to a planet">Moons</button>
@@ -150,6 +151,8 @@ select option{background:#0b1020}
   <li>Telescopes at the Sun-Earth L1 and L2 points sit only about 0.01 AU from Earth, so telescopes within 0.2 AU of Earth are drawn about six times farther from Earth than it really is, to keep it apart from Earth. Zoom in on Earth to see them. Hubble orbits Earth itself and is too close to show.</li>
   <li>Body sizes are not to scale; every body is drawn as a point you can see. Distances are square-root compressed by default so the inner planets and Eris fit on one screen; switch on "True distances" for real proportions.</li>
   <li>Comet tails are drawn pointing away from the Sun, with a length chosen only to look right. Very long orbits (Hale-Bopp, Hyakutake, NEOWISE) are drawn only within 120 AU of the Sun.</li>
+  <li>Fifteen notable asteroids (from Vesta, the largest, to Bennu, Ryugu and Itokawa, whose samples have been brought to Earth, and Lucy's Trojan targets) use JPL Small-Body Database elements in the same way. Their orbits are drawn only for the one you select. Close passes by Earth change near-Earth asteroids' orbits, so Apophis after its April 2029 flyby is only roughly placed. Bennu's elements come from JPL Horizons for 10 December 2026, since its Small-Body Database set dates from 2011.</li>
+  <li>The main asteroid belt and Jupiter's Trojan asteroids are drawn as 1,900 made-up points with the real layout, like the Kuiper belt: the belt between 2.1 and 3.3 AU with the gaps Jupiter's pull clears (the Kirkwood gaps), and the Trojans in two swarms about 60° ahead of and behind Jupiter, moving with it.</li>
   <li>The Kuiper belt is drawn as 1,600 made-up points, not real objects, laid out like the real belt: most between 42 and 48 AU on low, near-circular orbits, plus the bodies trapped by Neptune at 39.4 AU (like Pluto) and 47.7 AU. Each point moves on its own orbit as time runs.</li>
   <li>The blue ring at 120 AU marks the heliopause, where the Sun's wind meets interstellar space, at about the distance where Voyager 1 (2012) and Voyager 2 (2018) crossed it. The real boundary is not a circle: it is stretched into a long tail on the side away from the Sun's motion.</li>
   <li>The Nearest stars view shows the star systems within 25 light-years (about 155 of them, including brown dwarfs, plus Vega and Fomalhaut just beyond), at their true directions and distances, from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_nearest_stars">List of nearest stars</a> and List of star systems within 20–25 light-years (Gaia and RECONS data). Faint, newly found brown dwarfs are still being added to these lists. The gold arrow points toward the galactic centre (Sagittarius A*). Directions are for the year 2000; the stars drift slowly, so the picture changes noticeably only over thousands of years. The Oort cloud has never been observed; its drawn size, about 2,000 to 100,000 AU, is a common estimate.</li>
@@ -213,8 +216,34 @@ function posAU(b,jd){const o=elems(b,jd),E=solveE(o.M,o.e);return rot(o.a*(Math.
 function orbitAU(b,jd,lim=120,N=400){const o=elems(b,jd),p=o.a*(1-o.e*o.e),Q=o.a*(1+o.e);let nm=Math.PI,closed=true;
  if(Q>lim){nm=Math.acos(Math.max(-1,Math.min(1,(p/lim-1)/o.e)));closed=false}const pts=[];
  for(let k=0;k<=N;k++){const nu=-nm+2*nm*k/N,r=p/(1+o.e*Math.cos(nu));pts.push(rot(r*Math.cos(nu),r*Math.sin(nu),o.i,o.om,o.w))}return{pts,closed}}
+// Notable asteroids. JPL SBDB osculating elements (fetched December 2026; Bennu's from Horizons for 2026-12-10, as SBDB's epoch is 2011): name a e i om w tp(JD TDB) epoch(JD) full name, diameter (km), note
+const ASTEROIDS=[
+ ['Vesta',2.361365965127599,.09020374382834395,7.143925545058711,103.701293265032,151.4686478221564,2460901.587379842988,2461200.5,'4 Vesta',525,'The second-largest body in the asteroid belt and the brightest asteroid in our sky. NASA\'s Dawn orbited it in 2011 and 2012'],
+ ['Pallas',2.769559010737709,.2307000995648547,34.93279321851542,172.8866193357694,310.9699161652136,2461695.031164382680,2461200.5,'2 Pallas',513,'The third-largest asteroid, on an unusually tilted orbit'],
+ ['Juno',2.670989527103278,.2556999836681878,12.98659236598085,169.8115953492418,247.8950743075613,2461631.297203163838,2461200.5,'3 Juno',247,'One of the first four asteroids found, in 1804'],
+ ['Hygiea',3.150974033963701,.1067092741240963,3.829529946447122,283.1198927508594,312.4242387344704,2461813.200828681790,2461200.5,'10 Hygiea',407,'The fourth-largest asteroid, nearly round, so it may yet be called a dwarf planet'],
+ ['Psyche',2.925720466462538,.1349324738201893,3.098749116151128,149.9753859305033,230.0326782748359,2460795.475337075717,2461200.5,'16 Psyche',222,'A metal-rich asteroid, perhaps the core of a shattered young planet. NASA\'s Psyche probe is due to arrive in 2029'],
+ ['Eros',1.458243716760167,.2228779627700761,10.82854410314273,304.2679713350896,178.9181319135911,2461088.813494039683,2461200.5,'433 Eros',16.8,'The first asteroid orbited and landed on, by NEAR Shoemaker in 2000 and 2001'],
+ ['Itokawa',1.324052284342771,.2801776414987972,1.620940810523569,69.07449749929083,162.8409022415483,2460936.702994476837,2461200.5,'25143 Itokawa',0.33,'Japan\'s Hayabusa brought back the first asteroid samples from it in 2010'],
+ ['Ryugu',1.190918932702464,.1910730046480051,5.866442486408568,251.2897123995624,211.608993811871,2461118.296422313344,2461200.5,'162173 Ryugu',0.9,'Japan\'s Hayabusa2 brought samples back from it in 2020'],
+ ['Bennu',1.125927003005521,.2036622246023594,6.032989444304333,1.965358525614513,66.40289105824930,2461549.042270377278,2461384.5,'101955 Bennu',0.49,'NASA\'s OSIRIS-REx collected samples in 2020 and dropped them to Earth in September 2023; the spacecraft, now OSIRIS-APEX, flew on to Apophis. Bennu crosses Earth\'s orbit and has about a 1 in 2,700 chance of hitting Earth in 2182'],
+ ['Apophis',.9223592206975018,.1911492279663492,3.340996879880978,203.8936514240762,126.6795706895841,2461042.919201488142,2461200.5,'99942 Apophis',0.34,'Will pass Earth on 13 April 2029, closer than many satellites and visible to the naked eye, with no risk of hitting. Earth\'s pull will reshape its orbit then, which this model does not follow, so positions after April 2029 are rough. OSIRIS-APEX arrives soon after'],
+ ['Didymos',1.642709608529702,.3831233242624545,3.413876519313629,72.9858236207145,319.5807001349104,2461412.277780167719,2461200.5,'65803 Didymos',0.78,'With its small moon Dimorphos, the target of NASA\'s DART impact in 2022, which shortened Dimorphos\'s orbit. ESA\'s Hera is surveying the pair'],
+ ['2024 YR4',2.515989042462611,.6613330031901985,3.408056116054586,271.3669515560151,134.3664504369954,2460636.816608526811,2461200.5,'2024 YR4',0.06,'Briefly in early 2025 it had the highest odds of hitting Earth ever recorded for a sizeable asteroid, about 3% for December 2032, until more sightings ruled that out'],
+ ['Donaldjohanson',2.383835831129859,.1868593763038477,4.425205239728406,262.7765342454273,212.8821499078564,2460648.372504992499,2461200.5,'52246 Donaldjohanson',3.9,'Lucy flew past it in April 2025, on the way to the Trojans'],
+ ['Eurybates',5.217371617810976,.09059867172297777,8.05147293527498,43.5587275998936,28.69968222483612,2459680.040792624848,2461200.5,'3548 Eurybates',64,'A Trojan asteroid sharing Jupiter\'s orbit, with a tiny moon, Queta. Lucy\'s first Trojan target, in 2027'],
+ ['Patroclus',5.205975173988769,.1391467916238868,22.06359071054631,44.34968792774898,308.8377281363527,2460493.360075115778,2461200.5,'617 Patroclus',140,'A pair of Trojan asteroids, Patroclus and Menoetius, orbiting each other. Lucy\'s last target, in 2033']];
+// Main asteroid belt and Jupiter Trojans: representative made-up points with the real layout (not real objects).
+// Belt a 2.1 to 3.3 AU with the Kirkwood gaps Jupiter clears at 2.50, 2.82, 2.95 and 3.27 AU; Trojans lead and trail Jupiter by about 60 degrees.
+const JUP_L0=34.39644051,JUP_N=3034.74612775/36525;
+const BELT=(()=>{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,out=[],gaps=[2.502,2.825,2.958,3.279];
+ while(out.length<1400){const a=2.1+1.2*Math.pow(r(),0.8);if(gaps.some(g=>Math.abs(a-g)<0.025))continue;const e=0.2*r()*r()+0.02,i=18*Math.abs(r()-r());
+  out.push({a,e,i:i*DEG,om:r()*2*Math.PI,w:r()*2*Math.PI,M0:r()*360,n:KDEG/Math.pow(a,1.5)})}
+ for(let k=0;k<500;k++){const a=5.2+0.12*(r()-0.5),e=0.12*r(),i=30*Math.abs(r()-r()),om=r()*360,w=r()*360,off=(k%5<3?60:-60)+28*(r()-r());
+  out.push({a,e,i:i*DEG,om:om*DEG,w:w*DEG,M0:JUP_L0+off-om-w,n:JUP_N,trojan:true})}return out})();
 const BODIES=[...PLANETS.map(([name,color,el0,el1])=>({name,kind:'planet',color,el0,el1})),
- ...SMALL.map(([name,kind,a,e,i,om,w,tp,ep,full])=>({name,kind,a,e,i,om,w,tp,ep,full:full||name,color:kind==='comet'?'#7fd8ff':'#c9b8ff'}))];
+ ...SMALL.map(([name,kind,a,e,i,om,w,tp,ep,full])=>({name,kind,a,e,i,om,w,tp,ep,full:full||name,color:kind==='comet'?'#7fd8ff':'#c9b8ff'})),
+ ...ASTEROIDS.map(([name,a,e,i,om,w,tp,ep,full,km,note])=>({name,kind:'asteroid',a,e,i,om,w,tp,ep,full,km,note,color:'#e3c58f'}))];
 // spacecraft from data/probes.json (velocities moved to c.vs on load): cubic Hermite between samples (position + velocity)
 function craftState(c,jd){const d=c.d,n=d.length,t=jd-c.t0;if(t<0||t>d[n-1])return null;
  let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(d[m]<=t)lo=m;else hi=m}
@@ -602,7 +631,7 @@ stage.prepend(renderer.domElement);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,1,0.05,40000);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=0.04;controls.maxDistance=9000;
 controls.enablePan=true;controls.screenSpacePanning=true;controls.keyPanSpeed=20;renderer.domElement.tabIndex=0;if(controls.listenToKeyEvents)controls.listenToKeyEvents(renderer.domElement);
-let trueScale=false,show={planet:true,dwarf:true,comet:true,moon:true,probe:true,telescope:true,kuiper:true,orbits:true,labels:true},sel=null,follow=null,mode='solar';
+let trueScale=false,show={planet:true,dwarf:true,comet:true,moon:true,probe:true,telescope:true,asteroid:true,kuiper:true,orbits:true,labels:true},sel=null,follow=null,mode='solar';
 let jd=toJD(Date.now()),play=0;
 // distance mapping: 10 units per AU, or 10*sqrt(r) when compressed
 function T(v){const r=Math.hypot(v[0],v[1],v[2]);const s=trueScale?10:(r>0?10/Math.sqrt(r):0);return new THREE.Vector3(v[0]*s,v[2]*s,-v[1]*s)}
@@ -678,8 +707,13 @@ KB.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(K
 const kbLabel=mkLabel('Kuiper belt','belt');
 function updateKuiper(){KB.visible=show.kuiper;if(!show.kuiper)return;const a=KB.geometry.attributes.position;
  for(let j=0;j<KUIPER.length;j++){const v=T(kuiperAU(KUIPER[j],jd));a.setXYZ(j,v.x,v.y,v.z)}a.needsUpdate=true}
+const AB=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xb8a27c,size:1.5,sizeAttenuation:false,transparent:true,opacity:0.4,depthWrite:false}));
+AB.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(BELT.length*3),3));AB.frustumCulled=false;scene.add(AB);
+const abLabel=mkLabel('Asteroid belt','belt'),trLabels=[mkLabel('Trojans','belt'),mkLabel('Trojans','belt')];
+function updateBelt(){AB.visible=show.asteroid;if(!show.asteroid)return;const a=AB.geometry.attributes.position;
+ for(let j=0;j<BELT.length;j++){const v=T(kuiperAU(BELT[j],jd));a.setXYZ(j,v.x,v.y,v.z)}a.needsUpdate=true}
 const sunLabel=mkLabel('Sun','');
-for(const b of BODIES){b.sprite=glow(b.color,b.kind==='planet'?(b.name==='Jupiter'||b.name==='Saturn'?0.05:0.035):0.026,b.name==='Saturn');scene.add(b.sprite);
+for(const b of BODIES){b.sprite=glow(b.color,b.kind==='planet'?(b.name==='Jupiter'||b.name==='Saturn'?0.05:0.035):b.kind==='asteroid'?0.02:0.026,b.name==='Saturn');scene.add(b.sprite);
  b.label=mkLabel(b.name,b.kind==='planet'?'':b.kind);
  if(b.kind==='comet'){b.tail=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xbfeaff,transparent:true,opacity:0.7}));scene.add(b.tail)}}
 // moons: drawn around their planet with their own exaggerated, square-root compressed scale, shown only when the camera is close
@@ -698,7 +732,7 @@ function buildPath(c){if(c.path){scene.remove(c.path);c.path.geometry.dispose();
  const end=c.d[c.d.length-1],pts=[];for(let t=0;;t=Math.min(end,t+2)){pts.push(T(craftState(c,c.t0+t).p));if(t>=end)break}
  c.path=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:new THREE.Color(c.color),transparent:true,opacity:0.55,depthWrite:false}));c.path.visible=false;scene.add(c.path)}
 function buildOrbits(){buildMoonOrbits();for(const b of BODIES){if(b.orbit)scene.remove(b.orbit);const o=orbitAU(b,jd);b.orbitJD=jd;
- b.orbit=lineFrom(o.pts,new THREE.Color(b.color),b.kind==='planet'?0.38:0.28,o.closed);scene.add(b.orbit)}CRAFT.forEach(c=>{if(c.path)buildPath(c)});buildRings()}
+ b.orbit=lineFrom(o.pts,new THREE.Color(b.color),b.kind==='planet'?0.38:b.kind==='asteroid'?0.6:0.28,o.closed);scene.add(b.orbit)}CRAFT.forEach(c=>{if(c.path)buildPath(c)});buildRings()}
 fetch('data/probes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{craftFetched=data.fetched||'';
  for(const c of data.craft){c.vs=c.v;c.v=null;c.color=COLORS[c.kind]||COLORS.probe;c.sprite=diamond(c.color,0.022);c.sprite.visible=false;scene.add(c.sprite);
   c.label=mkLabel(c.name.replace(' Space Telescope',''),c.kind);c.label.style.display='none';CRAFT.push(c)}
@@ -717,21 +751,21 @@ function craftInfo(c){const span=`${fmtDate(fromJD(c.t0))} to ${fmtDate(fromJD(c
 function info(){const el=$('info');let h;
  if(mode!=='solar'){el.innerHTML=mode==='stars'?starInfo():galInfo();if(sel)$('clr').onclick=()=>{sel=null;follow=null;controls.target.set(0,0,0);info()};return}
  if(!sel){const np=CRAFT.filter(c=>c.kind==='probe').length,nt=CRAFT.length-np;
-  h=`<h2>The solar system</h2><div class="kind">${BODIES.filter(b=>b.kind==='planet').length} planets, ${BODIES.filter(b=>b.kind==='dwarf').length} dwarf planets, ${BODIES.filter(b=>b.kind==='comet').length} comets, ${MOONS.length} moons${CRAFT.length?`, ${np} probe${np===1?'':'s'}, ${nt} space telescope${nt===1?'':'s'}`:''}</div><p class="src">Click any body for its distance, orbit and next perihelion. Comet tails show when a comet is within 5 AU of the Sun.${CRAFT.length?` Spacecraft show only on dates they were flying, ${CRAFT.filter(c=>c.v).length} of them on this date. Click a probe to see its path.`:''}${craftErr?' '+craftErr:''}</p>`}
+  h=`<h2>The solar system</h2><div class="kind">${BODIES.filter(b=>b.kind==='planet').length} planets, ${BODIES.filter(b=>b.kind==='dwarf').length} dwarf planets, ${BODIES.filter(b=>b.kind==='comet').length} comets, ${ASTEROIDS.length} asteroids, ${MOONS.length} moons${CRAFT.length?`, ${np} probe${np===1?'':'s'}, ${nt} space telescope${nt===1?'':'s'}`:''}</div><p class="src">Click any body for its distance, orbit and next perihelion. Comet tails show when a comet is within 5 AU of the Sun.${CRAFT.length?` Spacecraft show only on dates they were flying, ${CRAFT.filter(c=>c.v).length} of them on this date. Click a probe to see its path.`:''} Click an asteroid to see its orbit.${craftErr?' '+craftErr:''}</p>`}
  else if(sel.kind==='probe'||sel.kind==='telescope'){h=craftInfo(sel)+`<div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===sel}">${follow===sel?'Following':'Follow'}</button><button id="clr">Clear</button></div>`}
  else if(sel.kind==='moon'){const m=sel,p=m.rel,d=Math.hypot(...p),o=moonEl(m,jd);
   h=`<h2>${m.name}</h2><div class="kind">Moon of ${m.host.name}</div><dl><dt>From ${m.host.name}</dt><dd>${Math.round(d).toLocaleString()} km</dd><dt>Average distance</dt><dd>${Math.round(o.a).toLocaleString()} km</dd><dt>Orbital period</dt><dd>${f2(m.P,m.P<2?2:1)} days</dd>${skyFr&&m.name==='Moon'?`<dt>In your sky</dt><dd>${skyText(p)}</dd>`:''}<dt>Eccentricity</dt><dd>${f2(o.e,3)}</dd>${m.i>90?'<dt>Direction</dt><dd>retrograde</dd>':''}</dl><p class="src">${m.name==='Moon'?'Short lunar series (Meeus), good to about a tenth of a degree.':'JPL Horizons elements for 2027, kept fixed. Good to a few degrees within about ten years of 2027.'} Distances around ${m.host.name} are exaggerated and compressed so the moons are visible.</p>
   <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===m}">${follow===m?'Following':'Follow'}</button><button id="clr">Clear</button></div>`}
  else{const b=sel,p=b.pos,r=Math.hypot(...p),ea=BODIES[2].pos,de=Math.hypot(p[0]-ea[0],p[1]-ea[1],p[2]-ea[2]),o=elems(b,jd);
   const Mdeg=((o.M/DEG)%360+360)%360,next=jd+(360-Mdeg)/o.n,per=Math.pow(o.a,1.5);
-  const kind=b.kind==='planet'?'Planet':b.kind==='dwarf'?'Dwarf planet':'Comet, '+b.full;
+  const kind=b.kind==='planet'?'Planet':b.kind==='dwarf'?'Dwarf planet':b.kind==='asteroid'?'Asteroid '+b.full+', about '+(b.km<1?Math.round(b.km*1000)+' m':Math.round(b.km).toLocaleString()+' km')+' across':'Comet, '+b.full;
   const rows=[['From the Sun',f2(r)+' AU'],b.name!=='Earth'?['From Earth',f2(de)+' AU']:null,skyFr&&b.name!=='Earth'?['In your sky',skyText([p[0]-ea[0],p[1]-ea[1],p[2]-ea[2]])]:null,['Orbital period',per<2?f2(per*365.25,0)+' days':f2(per,per>100?0:1)+' years'],
    ['Perihelion',f2(o.a*(1-o.e))+' AU'],['Aphelion',f2(o.a*(1+o.e),o.a>100?0:2)+' AU'],['Eccentricity',f2(o.e,3)],['Inclination',f2(o.i/DEG,1)+'°'],
    b.spin?['Rotation',spinText(b)]:null,b.spin?['Axial tilt',b.spin.known?f2(b.spin.tilt,1)+'°':'not well known']:null,
    ['Next perihelion',Math.abs(next-jd)/365.25>3000?'beyond year 5000':fmtDate(fromJD(next))]].filter(Boolean);
-  const src=b.kind==='planet'?'JPL approximate planet elements, valid 1800 to 2050.':`JPL SBDB elements, epoch ${isoDate(fromJD(b.ep))}. Two-body orbit, planetary pulls ignored.`;
+  const src=b.kind==='planet'?'JPL approximate planet elements, valid 1800 to 2050.':`${b.name==='Bennu'?'JPL Horizons':'JPL SBDB'} elements, epoch ${isoDate(fromJD(b.ep))}. Two-body orbit, planetary pulls ignored.`;
   const extra=b.name==='Earth'&&CRAFT.length?'<p class="src">Hubble orbits Earth too closely to show here. Telescopes at L1 and L2 appear beside Earth when you zoom in.</p>':'';
-  h=`<h2>${b.name}</h2><div class="kind">${kind}</div><dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="src">${src}</p>${extra}${b.moons?`<p class="src">${b.moons.length===1?'1 moon':b.moons.length+' moons'} shown: ${b.moons.map(m=>m.name).join(', ')}. They appear when you zoom in close.</p>`:b.kind==='planet'?'<p class="src">No moons.</p>':''}
+  h=`<h2>${b.name}</h2><div class="kind">${kind}</div>${b.note?`<p class="src" style="color:var(--ink)">${b.note}.</p>`:''}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="src">${src}</p>${extra}${b.moons?`<p class="src">${b.moons.length===1?'1 moon':b.moons.length+' moons'} shown: ${b.moons.map(m=>m.name).join(', ')}. They appear when you zoom in close.</p>`:b.kind==='planet'?'<p class="src">No moons.</p>':''}
   <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===b}">${follow===b?'Following':'Follow'}</button>${b.moons?'<button id="zm">See moons</button>':''}<button id="clr">Clear</button></div>`}
  el.innerHTML=h;if(sel){$('fol').onclick=()=>{follow=follow===sel?null:sel;if(!follow)controls.target.set(0,0,0);info()};$('clr').onclick=()=>{sel=null;follow=null;controls.target.set(0,0,0);info()};
  if($('zm'))$('zm').onclick=()=>{const b=sel;follow=b;const off=camera.position.clone().sub(controls.target).setLength(b.sys.R*3.2);controls.target.copy(b.v);camera.position.copy(b.v).add(off);info()}}}
@@ -764,11 +798,12 @@ function drawSky(){const on=skyOn&&!!loc;skyG.visible=on&&mode==='solar';if(!on)
 function skyList(sunAlt){const E=BODIES[2].pos,moon=MOONS.find(m=>m.name==='Moon'),items=[];
  const add=(name,d,cr)=>{const r=skyOf(d);if(r&&r.alt>SKY_MIN)items.push([name,r,cr])};
  add('Sun',E.map(x=>-x));if(moon&&moon.rel&&show.moon)add('Moon',moon.rel);
- for(const b of BODIES)if(b!==BODIES[2]&&show[b.kind])add(b.name,b.pos.map((x,k)=>x-E[k]));
+ for(const b of BODIES)if(b!==BODIES[2]&&show[b.kind])add(b.name,b.pos.map((x,k)=>x-E[k]),b.kind==='asteroid'?'a':false);
  for(const c of CRAFT)if(c.pos&&show[c.kind])add(c.name,c.pos.map((x,k)=>x-E[k]),true);
- items.sort((a,b)=>b[1].alt-a[1].alt);const nat=items.filter(x=>!x[2]),craft=items.filter(x=>x[2]);
+ items.sort((a,b)=>b[1].alt-a[1].alt);const nat=items.filter(x=>!x[2]),craft=items.filter(x=>x[2]===true),ast=items.filter(x=>x[2]==='a');
  $('skyNow').innerHTML=`<p class="src" style="color:var(--ink)">${skyDay?'Daytime':sunAlt>-18?'Twilight':'Night'}: the Sun is ${Math.round(Math.abs(sunAlt))}° ${sunAlt>=0?'above':'below'} your horizon. The cone holds everything more than ${SKY_MIN}° up. ${skyDay?"In daylight the Sun's glare hides nearly everything but the Moon and Venus; set a night time to see what is out. ":''}It is drawn ${skyDay?'light blue by day':'violet at night'}${trueScale?'':', and curves because distances are compressed'}.</p>`+
   (nat.length?`<div class="src" style="margin:0">In the cone now</div><ul>${nat.map(([n,r])=>`<li>${n}<span>${Math.round(r.alt)}° ${SHORT[Math.round(r.az/45)%8]}</span></li>`).join('')}</ul>`:'<p class="src">No Sun, Moon, planet or comet shown is in the cone.</p>')+
+  (ast.length?`<p class="src">Asteroids in the cone (most need a telescope): ${ast.map(x=>x[0]).join(', ')}.</p>`:'')+
   (craft.length?`<p class="src">Spacecraft in the cone: ${craft.map(x=>x[0]).join(', ')}.</p>`:'')}
 function skyNoLoc(msg){$('skyNow').innerHTML=`<p class="src" style="color:var(--ink)">${msg||'Enter your latitude and longitude, or use your location, to draw the cone of sky you can see.'}</p>`}
 // the night sky is the one to look at: if it is not yet dark at the model's time, move to 10 PM local on the same date
@@ -789,12 +824,12 @@ let lastInfo=0;
 function update(){const yr=new Date(fromJD(jd)).getUTCFullYear();
  for(const b of BODIES){b.pos=posAU(b,jd);const v=T(b.pos);b.sprite.position.copy(v);b.v=v;
   const on=show[b.kind];b.sprite.visible=on;
-  if(b.orbit)b.orbit.visible=on&&show.orbits;
+  if(b.orbit)b.orbit.visible=on&&(b.kind==='asteroid'?b===sel:show.orbits);
   if(b.tail){const r=Math.hypot(...b.pos),L=r<5?Math.min(1.2,0.6/r):0;const u=b.pos.map(x=>x/r),end=T(b.pos.map((x,k)=>x+u[k]*L*(trueScale?1:Math.sqrt(r))));
    b.tail.geometry.setFromPoints([v,end]);b.tail.visible=on&&L>0}}
  for(const sy of systems){const h=sy.host;sy.grp.position.copy(h.v);for(const m of sy.ms){m.rel=moonKm(m,jd);m.v=h.v.clone().add(mOff(m.rel,sy));m.sprite.position.copy(m.v).sub(h.v)}}
  if(Math.abs(jd-moonOrbJD)>20)buildMoonOrbits();
- updateKuiper();
+ updateKuiper();updateBelt();
  const ea=BODIES[2].pos;
  for(const c of CRAFT){const st=craftState(c,jd);c.pos=st&&st.p;c.vel=st&&st.v;const on=show[c.kind];
   if(st){c.v=c.kind==='telescope'?TC(st.p,ea):T(st.p);c.sprite.position.copy(c.v)}else c.v=null;c.sprite.visible=on&&!!st}
@@ -813,7 +848,7 @@ $('dIn').onchange=e=>{const [y,m,d]=e.target.value.split('-').map(Number);if(!y)
 function setPlay(p){play=play===p?0:p;$('pFwd').setAttribute('aria-pressed',play>0);$('pRev').setAttribute('aria-pressed',play<0)}
 $('pFwd').onclick=()=>setPlay(1);$('pRev').onclick=()=>setPlay(-1);
 const tog=(id,key,fn)=>$(id).onclick=e=>{show[key]=!show[key];e.currentTarget.setAttribute('aria-pressed',show[key]);fn&&fn();update()};
-tog('tPlanets','planet');tog('tDwarfs','dwarf');tog('tComets','comet');tog('tProbes','probe');tog('tScopes','telescope');tog('tMoons','moon');tog('tKuiper','kuiper');tog('tOrbits','orbits',()=>ringObjs.forEach(o=>o.visible=show.orbits));tog('tLabels','labels');
+tog('tPlanets','planet');tog('tDwarfs','dwarf');tog('tComets','comet');tog('tAst','asteroid');tog('tProbes','probe');tog('tScopes','telescope');tog('tMoons','moon');tog('tKuiper','kuiper');tog('tOrbits','orbits',()=>ringObjs.forEach(o=>o.visible=show.orbits));tog('tLabels','labels');
 $('tScale').onclick=e=>{trueScale=!trueScale;lastSky=0;e.currentTarget.setAttribute('aria-pressed',trueScale);buildOrbits();update();
  const d=camera.position.length();camera.position.multiplyScalar(trueScale?Math.min(8,9000/d):0.15);if(!trueScale&&camera.position.length()<20)camera.position.setLength(140)};
 function view(dir){follow=null;controls.target.set(0,0,0);const d=Math.max(30,camera.position.length());camera.position.copy(dir).setLength(d);camera.up.set(0,1,0);controls.update()}
@@ -1045,13 +1080,16 @@ function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
  controls.update();renderer.render(MODES[mode].scene,camera);
  const w=stage.clientWidth,h=stage.clientHeight;
  if(mode!=='solar'){MODES[mode].draw(w,h);requestAnimationFrame(frame);return}
- for(const b of BODIES){const p=place(b.label,b.v,w,h,show[b.kind]);b.sx=p?p[0]:null;b.sy=p?p[1]:null;if(p&&!show.labels&&b!==sel)b.label.style.display='none';b.label.classList.toggle('sel',b===sel)}
+ for(const b of BODIES){if(b.kind==='asteroid'){if(b.orbit)b.orbit.visible=show.asteroid&&b===sel;continue}const p=place(b.label,b.v,w,h,show[b.kind]);b.sx=p?p[0]:null;b.sy=p?p[1]:null;if(p&&!show.labels&&b!==sel)b.label.style.display='none';b.label.classList.toggle('sel',b===sel)}
  for(const sy of systems){const d=camera.position.distanceTo(sy.host.v),on=show.moon&&show[sy.host.kind]&&d<sy.R*12;sy.grp.visible=on;
   for(const m of sy.ms){m.orbit.visible=show.orbits;const p=place(m.label,m.v,w,h,on);m.sx=p?p[0]:null;m.sy=p?p[1]:null;if(p&&(!show.labels||d>sy.R*6)&&m!==sel)m.label.style.display='none';m.label.classList.toggle('sel',m===sel)}}
  // spacecraft labels give way to planet labels and to each other, so the inner system stays readable; the dot stays
  const boxes=[],hit=(x,y,wd)=>boxes.some(([bx,by,bw])=>Math.abs(y-by)<14&&x<bx+bw&&bx<x+wd),box=(x,y,t)=>[x+8,y,t.length*7];
  const sp=place(sunLabel,sun.position,w,h,show.labels);if(sp)boxes.push(box(sp[0],sp[1],'Sun'));
- for(const b of BODIES)if(b.sx!=null&&b.label.style.display!=='none')boxes.push(box(b.sx,b.sy,b.label.textContent));
+ for(const b of BODIES)if(b.kind!=='asteroid'&&b.sx!=null&&b.label.style.display!=='none')boxes.push(box(b.sx,b.sy,b.label.textContent));
+ // asteroid labels give way like spacecraft labels; the selected one always shows
+ for(const b of [...BODIES.filter(b=>b.kind==='asteroid')].sort((x,y)=>(y===sel)-(x===sel)||y.km-x.km)){const p=place(b.label,b.v,w,h,show.asteroid);b.sx=p?p[0]:null;b.sy=p?p[1]:null;
+  if(p&&b!==sel){const bx=box(p[0],p[1],b.label.textContent);if(!show.labels||hit(...bx))b.label.style.display='none';else boxes.push(bx)}else if(p)boxes.push(box(p[0],p[1],b.label.textContent));b.label.classList.toggle('sel',b===sel)}
  for(const c of CRAFT){const want=c===sel&&show[c.kind];if(want&&!c.path)buildPath(c);if(c.path)c.path.visible=want;const p=c.v&&place(c.label,c.v,w,h,show[c.kind]);if(!p)c.label.style.display='none';c.sx=p?p[0]:null;c.sy=p?p[1]:null;
   if(p&&c!==sel){const bx=box(p[0],p[1],c.label.textContent);if(!show.labels||hit(...bx))c.label.style.display='none';else boxes.push(bx)}c.label.classList.toggle('sel',c===sel)}
  if(spinM.visible){spinLabel.textContent='Turns once in '+spinText(follow)+(spinSlow?' (shown slowed)':'');const p=place(spinLabel,follow.v,w,h,true);if(p)spinLabel.style.transform=`translate(${p[0]+34}px,${p[1]+22}px)`}else spinLabel.style.display='none';
@@ -1059,6 +1097,10 @@ function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
  if(skyG.visible){const p=place(skyLabel,skyTip,w,h,show.labels);if(p)skyLabel.textContent=skyDay?'Overhead':'Overhead (night)'}else skyLabel.style.display='none';
  place(helioLabel,T([-HELIO*Math.SQRT1_2,HELIO*Math.SQRT1_2,0]),w,h,show.labels&&show.orbits);
  place(kbLabel,T([44*Math.cos(3.6),44*Math.sin(3.6),0]),w,h,show.labels&&show.kuiper);
+ // belt labels sit where they do not cover a body's label
+ {const L=(JUP_L0+JUP_N*(jd-2451545))*DEG,on=show.labels&&show.asteroid&&!trueScale;
+  [[abLabel,[0,1,2,3,4,5].map(k=>L+(120+k*60)*DEG),2.9],[trLabels[0],[L+60*DEG],5.3],[trLabels[1],[L-60*DEG],5.3]].forEach(([lb,angs,r])=>{
+   for(const t of angs){const p=place(lb,T([r*Math.cos(t),r*Math.sin(t),0]),w,h,on);if(!p)return;const bx=box(p[0],p[1],lb.textContent);if(!hit(...bx)){boxes.push(bx);return}lb.style.display='none'}})}
  requestAnimationFrame(frame)}
 buildOrbits();home();update();info();resize();requestAnimationFrame(frame);
 }
