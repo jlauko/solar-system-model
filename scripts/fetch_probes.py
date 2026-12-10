@@ -109,10 +109,14 @@ def parse(text):
 def coverage(cid):
     """Find [start, stop] dates Horizons covers for this craft, within the window."""
     start, stop = WINDOW_START, WINDOW_STOP
-    for _ in range(4):
-        text = query(cid, start, stop, "3650d")
+    steps = ["3650d", "365d", "30d", "1d"]
+    for _ in range(10):
+        text = query(cid, start, stop, steps[0])
         if parse(text) is not None:
             return start, stop
+        if "STEP_SIZE too big" in text and len(steps) > 1:
+            steps.pop(0)  # short missions: span is under one step
+            continue
         m = NO_EPH.search(text)
         if not m:
             raise RuntimeError(text.strip()[:400])
