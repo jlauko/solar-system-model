@@ -774,10 +774,10 @@ function info(){const el=$('info');let h;
 const SKY_MIN=10,SKY_LEN=60,NA=64,NR=28,skyG=new THREE.Group(),skyLabel=mkLabel('Overhead','sky');skyG.visible=false;scene.add(skyG);skyLabel.style.display='none';
 let skyOn=false,skyFr=null,skyDay=true,skyTip=new THREE.Vector3(),lastSky=0,loc=null;
 try{const v=JSON.parse(localStorage.getItem('ssm.location'));if(v&&Math.abs(v.lat)<=90&&Math.abs(v.lon)<=180)loc=v}catch(e){}
-const skyMesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x8fd3ff,transparent:true,opacity:0.07,side:THREE.DoubleSide,depthWrite:false}));
+const skyMesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x8fd3ff,transparent:true,opacity:0.13,side:THREE.DoubleSide,depthWrite:false}));
 {const idx=[];for(let a=0;a<NA;a++)for(let k=0;k<NR;k++){const i=a*(NR+1)+k,j=((a+1)%NA)*(NR+1)+k;idx.push(i,j,i+1,j,j+1,i+1)}
  skyMesh.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(NA*(NR+1)*3),3));skyMesh.geometry.setIndex(idx)}
-const skyLineMat=new THREE.LineBasicMaterial({color:0x8fd3ff,transparent:true,opacity:0.4,depthWrite:false});
+const skyLineMat=new THREE.LineBasicMaterial({color:0x8fd3ff,transparent:true,opacity:0.7,depthWrite:false});
 const skyRim=new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(NA*3),3)),skyLineMat);
 const skyEdges=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(4*NR*2*3),3)),skyLineMat);
 const skyAxis=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array((NR+1)*3),3)),new THREE.LineDashedMaterial({color:0x8fd3ff,transparent:true,opacity:0.5,dashSize:1,gapSize:1,depthWrite:false}));
@@ -785,7 +785,11 @@ skyG.add(skyMesh,skyRim,skyEdges,skyAxis);skyG.traverse(o=>{o.renderOrder=2;o.fr
 const SHORT=['N','NE','E','SE','S','SW','W','NW'],COMPASS=['north','northeast','east','southeast','south','southwest','west','northwest'],compass=az=>COMPASS[Math.round(az/45)%8];
 function skyOf(d){if(!skyFr||!d)return null;return altAz(d,skyFr)}
 function skyText(d){const r=skyOf(d);if(!r)return null;return r.alt<0?Math.round(-r.alt)+'° below the horizon':Math.round(r.alt)+'° up, '+compass(r.az)}
-function drawSky(){const on=skyOn&&!!loc;skyG.visible=on&&mode==='solar';if(!on){skyFr=null;return}
+// bodies outside the cone fade back, so the part of the sky you can see stands out
+function dimSky(o,d){const r=d&&skyFr?altAz(d,skyFr):null,inside=!r||r.alt>SKY_MIN;if(o.sprite)o.sprite.material.opacity=inside?1:0.22;if(o.label)o.label.style.opacity=inside?'':'0.28'}
+function dimAll(){const E=BODIES[2].pos,rel=p=>p&&[p[0]-E[0],p[1]-E[1],p[2]-E[2]];for(const b of BODIES)dimSky(b,b===BODIES[2]?null:rel(b.pos));for(const c of CRAFT)dimSky(c,rel(c.pos));dimSky({sprite:sun,label:sunLabel},E.map(x=>-x))}
+function drawSky(){const on=skyOn&&!!loc;skyG.visible=on&&mode==='solar';const nt=mode!=='solar'?MODES[mode].note:skyOn&&!loc?'To see your sky, type your latitude and longitude in the Your sky panel on the right (west longitudes are negative), or press Use my location.':solarNote;if($('note').textContent!==nt)$('note').textContent=nt;
+ if(!on){if(skyFr){skyFr=null;dimAll()}return}
  const f=skyFr=skyFrame(jd,loc.lat,loc.lon),E=BODIES[2].pos,th=(90-SKY_MIN)*DEG,st=Math.sin(th),ct=Math.cos(th);
  const at=(u,k)=>{const s=SKY_LEN*(k/NR)*(k/NR);return T([E[0]+u[0]*s,E[1]+u[1]*s,E[2]+u[2]*s])};
  const pm=skyMesh.geometry.attributes.position,pr=skyRim.geometry.attributes.position,pe=skyEdges.geometry.attributes.position,pa=skyAxis.geometry.attributes.position;let ne=0;
@@ -793,7 +797,7 @@ function drawSky(){const on=skyOn&&!!loc;skyG.visible=on&&mode==='solar';if(!on)
   let prev=null;for(let k=0;k<=NR;k++){const v=at(u,k);pm.setXYZ(a*(NR+1)+k,v.x,v.y,v.z);if(a%(NA/4)===0){if(prev){pe.setXYZ(ne++,prev.x,prev.y,prev.z);pe.setXYZ(ne++,v.x,v.y,v.z)}prev=v}if(k===NR)pr.setXYZ(a,v.x,v.y,v.z)}}
  for(let k=0;k<=NR;k++){const v=at(f.z,k);pa.setXYZ(k,v.x,v.y,v.z);if(k===NR)skyTip.copy(v)}
  for(const q of [pm,pr,pe,pa])q.needsUpdate=true;skyMesh.geometry.computeBoundingSphere();skyAxis.computeLineDistances();
- const sunAlt=altAz(E.map(x=>-x),f).alt;skyDay=sunAlt>-0.833;const col=skyDay?0x8fd3ff:0x9a8cff;skyMesh.material.color.setHex(col);skyLineMat.color.setHex(col);skyAxis.material.color.setHex(col);
+ const sunAlt=altAz(E.map(x=>-x),f).alt;skyDay=sunAlt>-0.833;const col=skyDay?0x8fd3ff:0x9a8cff;skyMesh.material.color.setHex(col);skyLineMat.color.setHex(col);skyAxis.material.color.setHex(col);dimAll();
  if(performance.now()-lastSky>250){lastSky=performance.now();skyList(sunAlt)}}
 function skyList(sunAlt){const E=BODIES[2].pos,moon=MOONS.find(m=>m.name==='Moon'),items=[];
  const add=(name,d,cr)=>{const r=skyOf(d);if(r&&r.alt>SKY_MIN)items.push([name,r,cr])};
@@ -819,7 +823,7 @@ const localISO=()=>{const d=new Date(Math.round(fromJD(jd)/6e4)*6e4);return d.ge
 $('tIn').onchange=e=>{const [h,m]=e.target.value.split(':').map(Number);if(!isFinite(h))return;const d=new Date(fromJD(jd));d.setHours(h,m||0,0,0);setJD(toJD(d.getTime()))};
 $('tSky').onclick=e=>{skyOn=!skyOn;e.currentTarget.setAttribute('aria-pressed',skyOn);$('skyBox').hidden=!skyOn;$('tIn').hidden=!skyOn;
  toNight();
- if(skyOn&&!loc)skyNoLoc();lastSky=0;update();if(sel)info()};
+ if(skyOn&&!loc){skyNoLoc();$('skyBox').scrollIntoView({block:'nearest',behavior:'smooth'});$('lat').focus({preventScroll:true})}lastSky=0;update();if(sel)info()};
 let lastInfo=0;
 function update(){const yr=new Date(fromJD(jd)).getUTCFullYear();
  for(const b of BODIES){b.pos=posAU(b,jd);const v=T(b.pos);b.sprite.position.copy(v);b.v=v;
