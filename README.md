@@ -1,6 +1,6 @@
 # Solar system model
 
-A browser-based, interactive 3D model of the solar system. It shows the planets, dwarf planets and well-known comets at their positions for a chosen date. You can rotate, flip and zoom the view.
+A browser-based, interactive 3D model of the solar system. It shows the planets, dwarf planets, well-known comets, major moons, the Kuiper belt and spacecraft at their positions for a chosen date. You can rotate, flip and zoom the view. A "Nearest stars" button zooms out to the star systems within 12.5 light-years and the Oort cloud.
 
 ## Run it
 
@@ -10,6 +10,8 @@ Open `index.html` in any modern browser, or visit https://jlauko.github.io/solar
 
 - Planets: JPL approximate Keplerian elements (Standish, valid 1800 to 2050).
 - Dwarf planets and comets: osculating elements from the JPL Small-Body Database, propagated as two-body orbits.
+- Nearest stars: positions and distances from Wikipedia's List of nearest stars (Gaia and RECONS data), stored in `STARS` in `index.html`.
+- Kuiper belt: representative points with the belt's real layout, not real objects.
 - Spacecraft and space telescopes: daily state vectors from JPL Horizons, saved in `data/probes.json` and interpolated in the browser. `scripts/fetch_probes.py` builds that file (Python standard library only); the "Update spacecraft positions" GitHub Action runs it on the 1st of each month and commits any change. To add a spacecraft, add a line to `CRAFT` in the script with its Horizons ID.
 
 The page loads `data/probes.json` with `fetch`, so open it through a web server (for example `python3 -m http.server`) rather than as a local file if you want the spacecraft to appear.
