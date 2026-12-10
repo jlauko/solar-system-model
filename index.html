@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Solar system model</title>
-<meta name="claude:search" content="An interactive 3D model of the solar system that shows the Sun, the eight planets, five dwarf planets, nine well known comets, 23 major moons, the Kuiper belt and 26 spacecraft and space telescopes at their computed positions for any date, plus a zoomed-out view of the 26 nearest star systems and the Oort cloud. Drag to rotate, flip to view from below, scroll or pinch to zoom, and step or play time forward and back. Dark starfield look like a planetarium or orrery, with orbit lines, labels and a details panel for each body.">
+<meta name="claude:search" content="An interactive 3D model of the solar system that shows the Sun, the eight planets, five dwarf planets, nine well known comets, 23 major moons, the Kuiper belt and 26 spacecraft and space telescopes at their computed positions for any date, plus zoomed-out views of the 26 nearest star systems and the Oort cloud, and of the Milky Way and the nearest galaxies. Drag to rotate, flip to view from below, scroll or pinch to zoom, and step or play time forward and back. Dark starfield look like a planetarium or orrery, with orbit lines, labels and a details panel for each body.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -27,9 +27,9 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,syst
 .lb.spin{color:#ffe2a8;font-size:12px;opacity:.9}
 .lb.belt{color:#cdb99a;font-size:13px;opacity:.7;font-style:italic}
 .lb.helio{color:var(--comet);font-size:13px;opacity:.55}
-.lb.star{font-size:13px;opacity:.9}.lb.star.dim{font-size:12px;opacity:.6}
+.lb.star{font-size:13px;opacity:.9}.lb.arm{color:#9fb6e0;font-size:12px;opacity:.55;font-style:italic}.lb.star.dim{font-size:12px;opacity:.6}
 .mode{display:flex;gap:4px;margin-bottom:14px;padding:3px;border:1px solid var(--line);border-radius:11px}
-.mode button{flex:1;border:0;min-height:36px}
+.mode button{flex:auto;border:0;min-height:36px;font-size:14px;padding:0 8px;white-space:nowrap}
 .mode button[aria-pressed=true]{background:rgba(255,181,71,.2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--sun)}
 [hidden]{display:none!important}
 .head{position:absolute;left:clamp(14px,2.5vw,28px);top:clamp(12px,2vw,24px);pointer-events:none}
@@ -74,10 +74,11 @@ select option{background:#0b1020}
   <div class="load" id="load">Loading the 3D engine…</div>
   <div class="labels" id="labels"></div>
   <div class="labels" id="starLabels" hidden></div>
+  <div class="labels" id="galLabels" hidden></div>
   <div class="head"><h1>Solar system model</h1><div class="date" id="dateBig">…</div><div class="note" id="note">Drag to rotate, scroll or pinch to zoom. To pan, right-drag, Shift-drag, two-finger drag on touch, use the arrow keys, or switch on Pan mode. Click a body for details, double-click to follow it.</div></div>
  </div>
  <aside class="side" id="side">
-  <div class="mode" role="group" aria-label="Scale"><button id="mSolar" aria-pressed="true">Solar system</button><button id="mStars" aria-pressed="false" title="Zoom far out to the stars within 12.5 light-years">Nearest stars</button></div>
+  <div class="mode" role="group" aria-label="Scale"><button id="mSolar" aria-pressed="true">Solar system</button><button id="mStars" aria-pressed="false" title="Zoom far out to the stars within 12.5 light-years">Stars</button><button id="mGal" aria-pressed="false" title="Zoom out to the Milky Way and the nearest galaxies">Galaxy</button></div>
   <div id="info"></div>
   <div class="tg" id="solarTg">
    <button id="tPlanets" aria-pressed="true">Planets</button>
@@ -95,6 +96,12 @@ select option{background:#0b1020}
    <button id="sOort" aria-pressed="true" title="The Oort cloud of comets around the Sun (its size is estimated)">Oort cloud</button>
    <button id="sGrid" aria-pressed="true" title="Distance rings in the plane of Earth's orbit, and a line from each star down to it">Rings and stems</button>
    <button id="sLabels" aria-pressed="true">Labels</button>
+  </div>
+  <div class="tg" id="galTg" hidden>
+   <button id="gMW" title="Show the whole Milky Way">Milky Way</button>
+   <button id="gLG" title="Zoom out to Andromeda and the other Local Group galaxies">Local Group</button>
+   <button id="gArms" aria-pressed="true" title="The illustrative picture of the Milky Way's disc and arms">Milky Way disc</button>
+   <button id="gLabels" aria-pressed="true">Labels</button>
   </div>
   <div class="tg" style="margin-top:12px">
    <button id="vTop">Top view</button><button id="vSide">Edge-on</button><button id="vFlip">Flip</button><button id="vPan" aria-pressed="false" title="Make a plain drag pan instead of rotate">Pan mode</button><button id="vReset">Reset</button>
@@ -123,6 +130,7 @@ select option{background:#0b1020}
   <li>The Kuiper belt is drawn as 1,600 made-up points, not real objects, laid out like the real belt: most between 42 and 48 AU on low, near-circular orbits, plus the bodies trapped by Neptune at 39.4 AU (like Pluto) and 47.7 AU. Each point moves on its own orbit as time runs.</li>
   <li>The blue ring at 120 AU marks the heliopause, where the Sun's wind meets interstellar space, at about the distance where Voyager 1 (2012) and Voyager 2 (2018) crossed it. The real boundary is not a circle: it is stretched into a long tail on the side away from the Sun's motion.</li>
   <li>The Nearest stars view shows all 26 star systems within 12.5 light-years, including brown dwarfs, at their true directions and distances, from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_nearest_stars">List of nearest stars</a> (Gaia and RECONS data). Directions are for the year 2000; the stars drift slowly, so the picture changes noticeably only over thousands of years. The Oort cloud has never been observed; its drawn size, about 2,000 to 100,000 AU, is a common estimate.</li>
+  <li>The Galaxy view's Milky Way is an illustration, since we can only map it from inside: a bar, four main spiral arms (Norma and Outer, Scutum-Centaurus, Sagittarius-Carina, Perseus) and the Orion Spur, drawn from current maps whose details are still debated. The Sun is placed 26,700 light-years from the centre, as measured by the GRAVITY instrument in 2019. The named nebulae, clusters and galaxies are at their real directions and distances (galaxy distances from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_nearest_galaxies">List of nearest galaxies</a>); the shapes and tilts drawn for Andromeda and Triangulum are only roughly right.</li>
   <li>The reference plane is the ecliptic of J2000; "up" is ecliptic north. Time is treated as UTC, ignoring the roughly one minute difference from the time scale JPL uses.</li>
  </ul>
 </section>
@@ -263,6 +271,31 @@ const STARS=[
  const raR=(h[0]+h[1]/60+h[2]/3600)*15*DEG,deR=sg*(Math.abs(d[0])+d[1]/60+d[2]/3600)*DEG,eps=23.4392911*DEG;
  const x=Math.cos(deR)*Math.cos(raR),y=Math.cos(deR)*Math.sin(raR),z=Math.sin(deR);
  return{name,aka,ly,sp,mag,con,note,kind:'star',ra:raR,dec:deR,dir:[x,Math.cos(eps)*y+Math.sin(eps)*z,-Math.sin(eps)*y+Math.cos(eps)*z]}});
+// Galaxy view. Real positions: RA, Dec (J2000) and distance, turned into galactic coordinates
+// (x toward the galactic centre, y toward the way the Sun orbits, z to galactic north), in thousands of light-years.
+function eqToGal(ra,dec){const x=Math.cos(dec)*Math.cos(ra),y=Math.cos(dec)*Math.sin(ra),z=Math.sin(dec);
+ return[-0.0548755604*x-0.8734370902*y-0.4838350155*z,0.4941094279*x-0.4448296300*y+0.7469822445*z,-0.8676661490*x-0.1980763734*y+0.4559837762*z]}
+const hms=s=>{const h=s.split(' ').map(Number);return(h[0]+h[1]/60+h[2]/3600)*15*DEG},dms=s=>{const d=s.split(' ').map(Number);return(s[0]==='-'?-1:1)*(Math.abs(d[0])+d[1]/60+d[2]/3600)*DEG};
+// name, kind, RA, Dec, distance (ly), size across (ly, 0 if tiny), note. Distances: Wikipedia "List of nearest galaxies" (Dec 2026); Sgr A*: GRAVITY 2019 (8.18 kpc)
+const GAL=[
+ ['Galactic centre','hole','17 45 40.04','-29 00 28.1',26670,0,'Sagittarius A*, a black hole of about 4 million Suns, sits here behind thick dust. The Sun and every star in the view circle it'],
+ ['Orion Nebula','nebula','05 35 17.3','-05 23 28',1344,24,'The nearest big star-forming cloud, visible to the naked eye in Orion\'s sword'],
+ ['Crab Nebula','nebula','05 34 31.9','+22 00 52',6500,11,'The wreck of a star that exploded in 1054, seen and recorded by Chinese astronomers'],
+ ['Eta Carinae','nebula','10 45 03.6','-59 41 04',7500,0,'One of the most massive stars known, inside the bright Carina Nebula; it could explode as a supernova'],
+ ['Omega Centauri','cluster','13 26 47.3','-47 28 46',17090,150,'The biggest globular cluster of the Milky Way, about 10 million stars; possibly the core of a swallowed galaxy'],
+ ['Sagittarius Dwarf','satellite','18 55 19.5','-30 32 43',78000,10000,'A small galaxy being torn apart by the Milky Way, on the far side of the galactic centre'],
+ ['Large Magellanic Cloud','satellite','05 23 34.5','-69 45 22',163000,32200,'The biggest of the Milky Way\'s companion galaxies, easy to see by eye from the southern hemisphere'],
+ ['Small Magellanic Cloud','satellite','00 52 44.8','-72 49 43',205000,18900,'A companion galaxy near the Large Magellanic Cloud, also visible by eye from the south'],
+ ['Ursa Minor Dwarf','satellite','15 09 08.5','+67 13 21',205000,0,'A faint dwarf galaxy orbiting the Milky Way'],
+ ['Draco Dwarf','satellite','17 20 12.4','+57 54 55',258000,2700,'A faint dwarf galaxy orbiting the Milky Way, rich in dark matter'],
+ ['Sculptor Dwarf','satellite','01 00 09.4','-33 42 33',287000,0,'A faint dwarf galaxy orbiting the Milky Way'],
+ ['Fornax Dwarf','satellite','02 39 59.3','-34 26 57',466000,0,'A dwarf galaxy orbiting the Milky Way, with six globular clusters of its own'],
+ ['Leo I','satellite','10 08 28.1','+12 18 23',820000,0,'One of the most distant of the Milky Way\'s dwarf companions'],
+ ['NGC 6822','galaxy','19 44 56.6','-14 47 21',1859000,7000,"Barnard's Galaxy, a small irregular galaxy of the Local Group"],
+ ['Andromeda Galaxy','galaxy','00 42 44.3','+41 16 09',2538000,152000,'The biggest galaxy of the Local Group and the farthest thing most people can see by eye. It is heading for the Milky Way and should merge with it in about 5 billion years'],
+ ['Triangulum Galaxy','galaxy','01 33 50.0','+30 39 37',2730000,61100,'The third biggest galaxy of the Local Group, a loose spiral near Andromeda']
+].map(([name,kind,ra,dec,ly,size,note])=>{const g=eqToGal(hms(ra),dms(dec)),k=ly/1000;
+ return{name,kind,ly,size,note,galKind:kind,kind:'gal',l:((Math.atan2(g[1],g[0])/DEG)+360)%360,b:Math.asin(g[2])/DEG,h:[g[0]*k,g[1]*k,g[2]*k]}});
 // colour from the first letter of the spectral type; L, T and Y are brown dwarfs, D white dwarfs
 const SPCOL={O:'#9bb0ff',B:'#aabfff',A:'#cad7ff',F:'#f3f1ff',G:'#ffe9b0',K:'#ffc787',M:'#ff9a6a',L:'#c8785e',T:'#b0665a',Y:'#9a5a58',D:'#dfe8ff'};
 const SPNAME={A:'white star',F:'yellow-white star',G:'yellow dwarf, like the Sun',K:'orange dwarf',M:'red dwarf',L:'brown dwarf',T:'brown dwarf',Y:'brown dwarf',D:'white dwarf'};
@@ -393,7 +426,7 @@ function craftInfo(c){const span=`${fmtDate(fromJD(c.t0))} to ${fmtDate(fromJD(c
  ${rows?`<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:`<p class="src">No position for this date. Path data runs from ${span}.</p>`}
  <p class="src">JPL Horizons, fetched ${craftFetched}. Path data ${span}, interpolated between daily samples.</p>`}
 function info(){const el=$('info');let h;
- if(mode==='stars'){el.innerHTML=starInfo();if(sel)$('clr').onclick=()=>{sel=null;follow=null;controls.target.set(0,0,0);info()};return}
+ if(mode!=='solar'){el.innerHTML=mode==='stars'?starInfo():galInfo();if(sel)$('clr').onclick=()=>{sel=null;follow=null;controls.target.set(0,0,0);info()};return}
  if(!sel){const np=CRAFT.filter(c=>c.kind==='probe').length,nt=CRAFT.length-np;
   h=`<h2>The solar system</h2><div class="kind">${BODIES.filter(b=>b.kind==='planet').length} planets, ${BODIES.filter(b=>b.kind==='dwarf').length} dwarf planets, ${BODIES.filter(b=>b.kind==='comet').length} comets, ${MOONS.length} moons${CRAFT.length?`, ${np} probe${np===1?'':'s'}, ${nt} space telescope${nt===1?'':'s'}`:''}</div><p class="src">Click any body for its distance, orbit and next perihelion. Comet tails show when a comet is within 5 AU of the Sun.${CRAFT.length?` Spacecraft show only on dates they were flying, ${CRAFT.filter(c=>c.v).length} of them on this date. Click a probe to see its path.`:''}${craftErr?' '+craftErr:''}</p>`}
  else if(sel.kind==='probe'||sel.kind==='telescope'){h=craftInfo(sel)+`<div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===sel}">${follow===sel?'Following':'Follow'}</button><button id="clr">Clear</button></div>`}
@@ -428,7 +461,7 @@ function update(){const yr=new Date(fromJD(jd)).getUTCFullYear();
   if(st){c.v=c.kind==='telescope'?TC(st.p,ea):T(st.p);c.sprite.position.copy(c.v)}else c.v=null;c.sprite.visible=on&&!!st}
  // planet elements drift slowly: rebuild orbits when far from the last build
  if(Math.abs(jd-(BODIES[0].orbitJD||jd))>3650)buildOrbits();
- $('dateBig').textContent=mode==='stars'?'Nearest stars':fmtDate(fromJD(jd));$('dIn').value=isoDate(fromJD(jd));
+ $('dateBig').textContent=mode==='solar'?fmtDate(fromJD(jd)):MODES[mode].title;$('dIn').value=isoDate(fromJD(jd));
  if(sel&&performance.now()-lastInfo>250){info();lastInfo=performance.now()}}
 function setJD(x){const lo=toJD(Date.UTC(1600,0,1)),hi=toJD(Date.UTC(2400,11,31));jd=Math.min(hi,Math.max(lo,x));update();if(sel)info()}
 function addMonths(n){const d=new Date(fromJD(jd));d.setUTCMonth(d.getUTCMonth()+n);setJD(toJD(d.getTime()))}
@@ -445,7 +478,7 @@ function view(dir){follow=null;controls.target.set(0,0,0);const d=Math.max(30,ca
 const home=()=>{follow=null;controls.target.set(0,0,0);camera.position.set(0,90,120);controls.update()};
 $('vTop').onclick=()=>view(new THREE.Vector3(0,1,0.0001));$('vSide').onclick=()=>view(new THREE.Vector3(0,0.02,1));
 $('vFlip').onclick=()=>{const p=camera.position.clone().sub(controls.target);p.y=-p.y;camera.position.copy(controls.target).add(p);controls.update()};
-$('vReset').onclick=()=>mode==='stars'?starHome():home();
+$('vReset').onclick=()=>MODES[mode].home();
 $('vPan').onclick=e=>{const on=controls.mouseButtons.LEFT!==THREE.MOUSE.PAN;controls.mouseButtons.LEFT=on?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;controls.mouseButtons.RIGHT=on?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;controls.touches.ONE=on?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;e.currentTarget.setAttribute('aria-pressed',on)};
 // ---- nearest stars view: its own scene at true distances, 10 units per light-year, same camera and controls
 const LY=10,AU_PER_LY=63241.077,starLabelsEl=$('starLabels'),sScene=new THREE.Scene();
@@ -502,17 +535,90 @@ function starInfo(){markStar();
  <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="clr">Clear</button></div>`}
 const solarNote=$('note').textContent,starNote='Every star system within 12.5 light-years of the Sun, at true distances. Up is ecliptic north, as in the solar system view. Drag to rotate, scroll to zoom, click a star for details.';
 const starHome=()=>{follow=null;controls.target.set(0,0,0);camera.position.set(0,105,245);camera.up.set(0,1,0);controls.update()};
-let solarSaved=null;
-function setMode(m){if(m===mode)return;
- if(m==='stars'){solarSaved={p:camera.position.clone(),t:controls.target.clone(),sel,follow};setPlay(0);sel=null;follow=null;mode=m;starHome()}
- else{mode=m;sel=null;follow=null;if(solarSaved){camera.position.copy(solarSaved.p);controls.target.copy(solarSaved.t);sel=solarSaved.sel;follow=solarSaved.follow}else home();controls.update()}
- const st=m==='stars';$('mSolar').setAttribute('aria-pressed',!st);$('mStars').setAttribute('aria-pressed',st);
- $('solarTg').hidden=st;$('starTg').hidden=!st;$('bar').hidden=st;labelsEl.hidden=st;starLabelsEl.hidden=!st;
- $('note').textContent=st?starNote:solarNote;$('dateBig').textContent=st?'Nearest stars':fmtDate(fromJD(jd));spinM.visible=false;info()}
-$('mSolar').onclick=()=>setMode('solar');$('mStars').onclick=()=>setMode('stars');
+// ---- galaxy view: 1 unit = 1,000 light-years, galactic centre at the origin, galactic north up
+const galLabelsEl=$('galLabels'),gScene=new THREE.Scene();gScene.add(new THREE.Points(BG.geometry,BG.material));
+const GC=GAL[0].h,G3=h=>new THREE.Vector3(h[0]-GC[0],h[2]-GC[2],-(h[1]-GC[1]));
+// Milky Way: an illustrative model. Four log-spiral arms (pitch 12 degrees) placed so the Sun sits between the
+// Sagittarius-Carina and Perseus arms on the Orion Spur, a bar about 27 degrees from the Sun-centre line, a bulge and a thin disc.
+const ARMS=[['Norma and Outer Arm',11.6],['Scutum-Centaurus Arm',16.3],['Sagittarius-Carina Arm',22.8],['Perseus Arm',31.9]],PITCH=Math.tan(12*DEG);
+const SUNG=G3([0,0,0]),sunAng=Math.atan2(-SUNG.z,SUNG.x);
+const armXY=(r0,t)=>{const r=r0*Math.exp(PITCH*(t-sunAng));return[r*Math.cos(t),r*Math.sin(t),r]};
+const MW=(()=>{let s=3;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,gs=()=>{let u=0;for(let k=0;k<4;k++)u+=rnd();return(u-2)*1.73};
+ const n=18000,pos=new Float32Array(n*3),col=new Float32Array(n*3),c=new THREE.Color();let k=0;
+ const put=(x,y,z,hex,f=1)=>{if(k>=n)return;pos.set([x,z,-y],k*3);c.set(hex).multiplyScalar(f);col.set([c.r,c.g,c.b],k*3);k++};
+ const bar=[-Math.cos(27*DEG),Math.sin(27*DEG)];
+ while(k<n){const u=rnd();
+  if(u<0.5){const [nm,r0]=ARMS[Math.floor(rnd()*4)],t=sunAng-2.6*Math.PI+3.6*Math.PI*rnd(),[x,y,r]=armXY(r0,t);if(r<5||r>50)continue;
+   const w=0.6+0.035*r;put(x+gs()*w,y+gs()*w,gs()*0.25,rnd()<0.06?'#ff9ec0':'#bcd2ff',0.6+0.4*rnd())}
+  else if(u<0.53){const t=sunAng-0.45+0.75*rnd(),r=26.7*Math.exp(0.32*(t-sunAng));put(r*Math.cos(t)+gs()*0.5,r*Math.sin(t)+gs()*0.5,gs()*0.2,'#cfe0ff',0.7)}
+  else if(u<0.63){const a=(rnd()*2-1)*14;put(bar[0]*a+gs()*2.2,bar[1]*a+gs()*2.2,gs()*0.9,'#ffd9a0',0.8)}
+  else if(u<0.70){put(gs()*3,gs()*3,gs()*2.4,'#ffe2b0',0.9)}
+  else{const r=-10*Math.log(1-rnd()*0.995),t=rnd()*Math.PI*2;if(r>55)continue;put(r*Math.cos(t),r*Math.sin(t),gs()*0.4,'#93a6c8',0.45)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ const p=new THREE.Points(g,new THREE.PointsMaterial({size:0.32,vertexColors:true,transparent:true,opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false}));gScene.add(p);return p})();
+const armLabels=ARMS.map(([nm,r0],j)=>{const t=sunAng+[0.9,-1.3,-0.7,0.35][j],[x,y]=armXY(r0,t);return{el:mkLabel(nm,'arm',galLabelsEl),v:new THREE.Vector3(x,0,-y)}});
+armLabels.push({el:mkLabel('Orion Spur','arm',galLabelsEl),v:new THREE.Vector3(SUNG.x*1.02,0,SUNG.z*1.02).add(new THREE.Vector3(0,0,-2.2))});
+const gSun=glow('#ffb547',0.05);gSun.position.copy(SUNG);gScene.add(gSun);
+const gSunLabel=mkLabel('Sun','star',galLabelsEl);
+// a picture of a spiral galaxy for Andromeda and Triangulum (their shapes and tilts are only roughly right)
+function spiralTex(col){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ const gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,'#fff8e8');gr.addColorStop(0.12,col+'cc');gr.addColorStop(0.5,col+'33');gr.addColorStop(1,col+'00');g.fillStyle=gr;g.fillRect(0,0,256,256);
+ let s=9;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;g.fillStyle='#ffffff';
+ for(let arm=0;arm<2;arm++)for(let k=0;k<700;k++){const t=rnd()*3.2,r=14*Math.exp(0.6*t);if(r>118)continue;const a=t+arm*Math.PI+(rnd()-0.5)*0.5;
+  g.globalAlpha=0.18*(1-r/125);g.fillRect(128+r*Math.cos(a),128+r*Math.sin(a),2,2)}
+ return new THREE.CanvasTexture(c)}
+const GCOL={hole:'#ffcf6b',nebula:'#ff8fb0',cluster:'#ffe4a8',satellite:'#bcd0ff',galaxy:'#d7c7ff'};
+for(const o of GAL){o.v=G3(o.h);o.color=GCOL[o.galKind];
+ o.sprite=glow(o.color,{galaxy:.045,satellite:.035,hole:.04}[o.galKind]||.026);o.sprite.position.copy(o.v);gScene.add(o.sprite);
+ if(o.galKind==='galaxy'&&o.size>50000){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:spiralTex(o.color),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  m.scale.setScalar(o.size/1000);m.position.copy(o.v);m.rotation.set(o.name[0]==='A'?1.25:0.95,0.4,o.name[0]==='A'?0.65:-0.3);gScene.add(m)}
+ else if(o.size>5000){const b=glow(o.color,1);b.material.sizeAttenuation=true;b.material.opacity=0.4;b.scale.setScalar(o.size/1000);b.position.copy(o.v);gScene.add(b)}
+ o.label=mkLabel(o.name,'star'+(['hole','galaxy'].includes(o.galKind)||o.size>15000?'':' dim'),galLabelsEl)}
+// labels: the most important first, so they win when two overlap
+const galOrder=['Galactic centre','Andromeda Galaxy','Large Magellanic Cloud','Small Magellanic Cloud','Triangulum Galaxy','Sagittarius Dwarf','Omega Centauri','Orion Nebula','Crab Nebula','Eta Carinae'].map(n=>GAL.find(o=>o.name===n));
+GAL.forEach(o=>{if(!galOrder.includes(o))galOrder.push(o)});
+let galShow={labels:true,arms:true};
+function drawGalLabels(w,h){const boxes=[],box=(x,y,t)=>[x+8,y,t.length*7.2],hit=(x,y,wd)=>boxes.some(([bx,by,bw])=>Math.abs(y-by)<15&&x<bx+bw&&bx<x+wd);
+ const far=camera.position.distanceTo(controls.target)>500;GAL[0].label.textContent=far?'Milky Way':'Galactic centre';
+ const sp=place(gSunLabel,gSun.position,w,h,!far);if(sp)boxes.push(box(sp[0],sp[1],gSunLabel.textContent));
+ if(sel){const p=place(sel.label,sel.v,w,h,true);if(p)boxes.push(box(p[0],p[1],sel.name))}
+ for(const o of galOrder){const p=place(o.label,o.v,w,h,!(far&&(o.galKind==='nebula'||o.galKind==='cluster')));o.sx=p?p[0]:null;o.sy=p?p[1]:null;o.label.classList.toggle('sel',o===sel);
+  if(p&&o!==sel){const bx=box(p[0],p[1],o.name);if(!galShow.labels||hit(...bx))o.label.style.display='none';else boxes.push(bx)}}
+ for(const a of armLabels){const p=place(a.el,a.v,w,h,galShow.labels&&galShow.arms&&camera.position.distanceTo(controls.target)<400);
+  if(p){const bx=box(p[0],p[1],a.el.textContent);if(hit(...bx))a.el.style.display='none';else boxes.push(bx)}}}
+const galHome=()=>{follow=null;controls.target.set(0,0,0);controls.target.set(0,-40,40);camera.position.set(-50,62,-160);camera.up.set(0,1,0);controls.update()};
+const lgView=()=>{follow=null;const m31=GAL.find(o=>o.name==='Andromeda Galaxy').v;controls.target.copy(m31).multiplyScalar(0.62);camera.position.copy(controls.target).add(new THREE.Vector3(2400,2100,-1500));camera.up.set(0,1,0);controls.update()};
+$('gMW').onclick=galHome;$('gLG').onclick=lgView;
+$('gLabels').onclick=e=>{galShow.labels=!galShow.labels;e.currentTarget.setAttribute('aria-pressed',galShow.labels)};
+$('gArms').onclick=e=>{galShow.arms=!galShow.arms;MW.visible=galShow.arms;e.currentTarget.setAttribute('aria-pressed',galShow.arms)};
+const fmtLy=ly=>ly<1e6?Math.round(ly).toLocaleString()+' ly':f2(ly/1e6,2)+' million ly';
+const GKIND={hole:'Black hole at the centre of the Milky Way',nebula:'Nebula in the Milky Way',cluster:'Globular star cluster',satellite:'Dwarf galaxy orbiting the Milky Way',galaxy:'Galaxy in the Local Group'};
+function galInfo(){
+ if(!sel)return`<h2>The Milky Way</h2><div class="kind">Our galaxy and its neighbours</div>
+  <p class="src">The Sun sits about 26,700 light-years from the centre, on a small arm called the Orion Spur, and takes about 230 million years to go round once.</p>
+  <p class="src">The Milky Way's shape is <b>illustrative</b>: we are inside it, so nobody has a picture from outside. The bar and the four main arms follow current maps, but their exact shape and number are still debated. The named objects and galaxies are at their <b>real</b> directions and distances.</p>
+  <p class="src">Distances are in light-years (ly). Use Local Group to zoom out to Andromeda and Triangulum, 2.5 million light-years away. Click any named object for details.</p>`;
+ const o=sel,rows=[['Distance',fmtLy(o.ly)],['Its light left',o.ly<1e6?Math.round(o.ly).toLocaleString()+' years ago':f2(o.ly/1e6,2)+' million years ago'],
+  o.size?['Size across',Math.round(o.size).toLocaleString()+' ly']:null,['Galactic longitude',f2(o.l,1)+'°'],['Galactic latitude',f2(o.b,1)+'°']].filter(Boolean);
+ return`<h2>${o.name}</h2><div class="kind">${GKIND[o.galKind]}</div><p class="src" style="color:var(--ink)">${o.note}.</p>
+ <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+ <p class="src">Real position: direction from its catalogue position, distance from ${o.name==='Galactic centre'?'the GRAVITY instrument (2019)':o.galKind==='galaxy'||o.galKind==='satellite'?'Wikipedia\'s List of nearest galaxies':'published measurements'}.${o.galKind==='galaxy'&&o.size>50000?' Its drawn shape and tilt are only illustrative.':''}</p>
+ <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="clr">Clear</button></div>`}
+const galNote='Our galaxy seen from outside, with the Sun marked, and the nearest galaxies at their real positions. The spiral arms are an illustration. Drag to rotate, scroll to zoom, click a name for details.';
+const MODES={solar:{scene,labels:labelsEl,tg:'solarTg',btn:'mSolar',home,note:solarNote},
+ stars:{scene:sScene,labels:starLabelsEl,tg:'starTg',btn:'mStars',home:starHome,note:starNote,title:'Nearest stars',draw:drawStarLabels,pick:STARS},
+ galaxy:{scene:gScene,labels:galLabelsEl,tg:'galTg',btn:'mGal',home:galHome,note:galNote,title:'Milky Way',draw:drawGalLabels,pick:GAL}};
+const saved={};
+// each scale keeps its own camera and selection, so switching back returns to where you were
+function setMode(m){if(m===mode)return;saved[mode]={p:camera.position.clone(),t:controls.target.clone(),sel,follow};
+ if(m!=='solar')setPlay(0);mode=m;sel=null;follow=null;const sv=saved[m];
+ if(sv){camera.position.copy(sv.p);controls.target.copy(sv.t);sel=sv.sel;follow=sv.follow;camera.up.set(0,1,0);controls.update()}else MODES[m].home();
+ for(const [k,M] of Object.entries(MODES)){const on=k===m;$(M.btn).setAttribute('aria-pressed',on);$(M.tg).hidden=!on;M.labels.hidden=!on}
+ $('bar').hidden=m!=='solar';$('note').textContent=MODES[m].note;$('dateBig').textContent=m==='solar'?fmtDate(fromJD(jd)):MODES[m].title;spinM.visible=false;info()}
+$('mSolar').onclick=()=>setMode('solar');$('mStars').onclick=()=>setMode('stars');$('mGal').onclick=()=>setMode('galaxy');
 // picking: nearest label within 22px
 function pick(ev){const r=renderer.domElement.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;let best=null,bd=22;
- for(const b of mode==='stars'?STARS:[...BODIES,...MOONS,...CRAFT]){if(b.sx==null||(b.kind!=='moon'&&b.kind!=='star'&&!show[b.kind]))continue;const d=Math.hypot(b.sx-x,b.sy-y);if(d<bd){bd=d;best=b}}return best}
+ for(const b of mode==='solar'?[...BODIES,...MOONS,...CRAFT]:MODES[mode].pick){if(b.sx==null||(mode==='solar'&&b.kind!=='moon'&&!show[b.kind]))continue;const d=Math.hypot(b.sx-x,b.sy-y);if(d<bd){bd=d;best=b}}return best}
 let down=null;renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 renderer.domElement.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){const b=pick(e);sel=b;if(!b){follow=null;controls.target.set(0,0,0)}else if(follow)follow=b;info()}down=null});
 renderer.domElement.addEventListener('dblclick',e=>{const b=pick(e);if(b){sel=b;follow=b;info()}});
@@ -532,9 +638,9 @@ function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
    for(const q of [camera.position,controls.target]){q.sub(folPrev).applyAxisAngle(Yup,da).add(v)}}
   folPrev=v.clone()}
  drawSpin(dt);
- controls.update();renderer.render(mode==='stars'?sScene:scene,camera);
+ controls.update();renderer.render(MODES[mode].scene,camera);
  const w=stage.clientWidth,h=stage.clientHeight;
- if(mode==='stars'){drawStarLabels(w,h);requestAnimationFrame(frame);return}
+ if(mode!=='solar'){MODES[mode].draw(w,h);requestAnimationFrame(frame);return}
  for(const b of BODIES){const p=place(b.label,b.v,w,h,show[b.kind]);b.sx=p?p[0]:null;b.sy=p?p[1]:null;if(p&&!show.labels&&b!==sel)b.label.style.display='none';b.label.classList.toggle('sel',b===sel)}
  for(const sy of systems){const d=camera.position.distanceTo(sy.host.v),on=show.moon&&show[sy.host.kind]&&d<sy.R*12;sy.grp.visible=on;
   for(const m of sy.ms){m.orbit.visible=show.orbits;const p=place(m.label,m.v,w,h,on);m.sx=p?p[0]:null;m.sy=p?p[1]:null;if(p&&(!show.labels||d>sy.R*6)&&m!==sel)m.label.style.display='none';m.label.classList.toggle('sel',m===sel)}}
