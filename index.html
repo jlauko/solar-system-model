@@ -38,6 +38,10 @@ input[type=time]{font-size:16px;color-scheme:dark}
 .mode button{flex:auto;border:0;min-height:36px;font-size:14px;padding:0 8px;white-space:nowrap}
 .mode button[aria-pressed=true]{background:rgba(255,181,71,.2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--sun)}
 [hidden]{display:none!important}
+.find{position:relative;margin-bottom:10px}.find input{width:100%;min-height:36px;font-size:16px;padding:0 10px}.find input::placeholder{color:var(--dim)}
+.find ul{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;list-style:none;margin:0;padding:4px;background:#0b1020;border:1px solid var(--line);border-radius:10px;max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.find li{display:flex;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:14px}.find li b{font-weight:500;white-space:nowrap;flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis}.find li span{color:var(--dim);font-size:12px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
+.find li[aria-selected=true],.find li:hover{background:rgba(255,181,71,.18)}.find li.none{cursor:default;color:var(--dim)}.find li.none:hover{background:none}
 .stand{position:absolute;left:clamp(14px,2.5vw,28px);bottom:clamp(110px,14vh,130px);width:min(500px,calc(100% - 360px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;backdrop-filter:blur(8px)}
 .stand .sh{display:flex;gap:4px;align-items:center}.stand h3{flex:1;margin:0;font-size:14px;font-weight:600}.stand .sh button{min-height:32px;padding:0 9px;font-size:14px}
 .stand canvas{display:block;width:100%;aspect-ratio:4/3;margin-top:6px;border-radius:8px;cursor:ew-resize;touch-action:none}.stand p{margin:4px 0 0;font-size:12px;color:var(--dim)}
@@ -95,6 +99,7 @@ select option{background:#0b1020}
  <div class="stand" id="stand" hidden><div class="sh"><h3 id="standT">Looking south</h3><button id="stL" aria-label="Turn left 30 degrees">◀</button><button id="stR" aria-label="Turn right 30 degrees">▶</button><button id="stX" aria-label="Close the standing view">✕</button></div><canvas id="standCv" tabindex="0" aria-label="The sky as seen standing at your location, 120 degrees wide, from the horizon to overhead. Drag sideways or use the arrow keys to turn."></canvas><p id="standN">Drag sideways or use the arrows to turn.</p></div>
 <div class="fut" id="fut" hidden><h3>Voyager and Pioneer over the next 150 years</h3><canvas id="futCv" aria-label="Paths of Voyager 1 and 2 and Pioneer 10 and 11 over the next 150 years"></canvas><div id="futKey"></div></div>
  <aside class="side" id="side">
+  <div class="find"><input id="q" type="search" placeholder="Find: Mars, Voyager 1, Carina Nebula…" autocomplete="off" spellcheck="false" aria-label="Find an object" role="combobox" aria-autocomplete="list" aria-controls="qList" aria-expanded="false" title="Find any planet, moon, comet, asteroid, spacecraft, star, nebula or galaxy (press / to jump here)"><ul id="qList" role="listbox" hidden></ul></div>
   <div class="mode" role="group" aria-label="Scale"><button id="mSolar" aria-pressed="true">Solar system</button><button id="mStars" aria-pressed="false" title="Zoom far out to the stars within 25 light-years">Stars</button><button id="mGal" aria-pressed="false" title="Zoom out to the Milky Way and the nearest galaxies">Galaxy</button></div>
   <div id="info"></div>
   <div class="tg" id="solarTg">
@@ -164,6 +169,7 @@ select option{background:#0b1020}
   <li>The Stars view's inset shows where Voyager 1 and 2 and Pioneer 10 and 11 will be over the next 150 years. It follows JPL Horizons' predicted paths while they last (to about 2059) and then moves each probe on from its last predicted state under the Sun's pull alone. At these distances nothing else changes their paths noticeably, so the positions should be good to a fraction of an AU. They are drawn at an AU scale because in 150 years even Voyager 1 gets only about 0.01 light-years from the Sun.</li>
   <li>The Galaxy view's Milky Way is an illustration, since we can only map it from inside: a bar, four main spiral arms (Norma and Outer, Scutum-Centaurus, Sagittarius-Carina, Perseus) and the Orion Spur, drawn from current maps whose details are still debated. The Sun is placed 26,700 light-years from the centre, as measured by the GRAVITY instrument in 2019. The named nebulae, clusters and galaxies are at their real directions and distances (galaxy distances from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_nearest_galaxies">List of nearest galaxies</a>); the shapes and tilts drawn for Andromeda and Triangulum are only roughly right.</li>
   <li>The Galaxy view also shows all 110 Messier objects at their real directions and distances (from Wikipedia's <a href="https://en.wikipedia.org/wiki/List_of_Messier_objects">List of Messier objects</a>, using the middle of each distance range). Galaxies beyond the Local Group, 10 to 80 million light-years away, are drawn 3.8 million light-years out, just beyond the Local Group, in their true direction so they stay in view. None is within 25 light-years, so the Stars view has none.</li>
+  <li>Twelve well-known objects outside Messier's catalogue are added to the Galaxy view, at their real directions and distances from their Wikipedia articles: the Carina, Tarantula, Rosette, North America, Veil, Helix, Cat's Eye and Horsehead nebulae, the Double Cluster, the Hyades, 47 Tucanae and the galaxy Centaurus A (drawn on the same outer shell as the far Messier galaxies). Their names show when you zoom in close, or when you find one with the search box.</li>
   <li>"Your sky" draws a cone from Earth over the part of the sky more than 10° above the horizon at the latitude and longitude you enter, for the model's date and your device's local time, so it turns with Earth as time runs (try 1 hour/s). Switching it on moves the time to 10 PM if it is not yet dark, so it shows the night sky; change the time to see other hours, and the time is kept as you step through days. Lower than 10°, hills, trees and haze usually hide the view. The cone is light blue while the Sun is up and violet at night; with compressed distances its straight sides look curved. Sidereal time uses the standard IAU formula with precession undone in longitude only; refraction, and the Moon's small shift from where you stand on Earth, are ignored, so altitudes are good to about a degree. Your location is saved only in your browser and is never sent anywhere.</li>
   <li>The reference plane is the ecliptic of J2000; "up" is ecliptic north. Time is treated as UTC, ignoring the roughly one minute difference from the time scale JPL uses.</li>
  </ul>
@@ -503,9 +509,23 @@ const GAL=[
  ['Leo I','satellite','10 08 28.1','+12 18 23',820000,0,'One of the most distant of the Milky Way\'s dwarf companions'],
  ['NGC 6822','galaxy','19 44 56.6','-14 47 21',1859000,7000,"Barnard's Galaxy, a small irregular galaxy of the Local Group"],
  ['Andromeda Galaxy','galaxy','00 42 44.3','+41 16 09',2538000,152000,'The biggest galaxy of the Local Group and the farthest thing most people can see by eye. It is heading for the Milky Way and should merge with it in about 5 billion years'],
- ['Triangulum Galaxy','galaxy','01 33 50.0','+30 39 37',2730000,61100,'The third biggest galaxy of the Local Group, a loose spiral near Andromeda']
-].map(([name,kind,ra,dec,ly,size,note])=>{const g=eqToGal(hms(ra),dms(dec)),k=ly/1000;
- return{name,kind,ly,size,note,galKind:kind,kind:'gal',m:{'Crab Nebula':1,'Orion Nebula':42,'Andromeda Galaxy':31,'Triangulum Galaxy':33}[name],l:((Math.atan2(g[1],g[0])/DEG)+360)%360,b:Math.asin(g[2])/DEG,h:[g[0]*k,g[1]*k,g[2]*k]}});
+ ['Triangulum Galaxy','galaxy','01 33 50.0','+30 39 37',2730000,61100,'The third biggest galaxy of the Local Group, a loose spiral near Andromeda'],
+ // well-known objects outside Messier's catalogue (NGC and others), from each one's Wikipedia infobox (Dec 2026).
+ // Their labels show only close up or when found with the search, to keep the view clean.
+ ['Carina Nebula','nebula','10 45 08.5','-59 52 04',8500,460,'One of the biggest and brightest nebulae in the sky, four times the size of the Orion Nebula, seen from the southern hemisphere. Eta Carinae shines inside it','NGC 3372'],
+ ['Tarantula Nebula','lmc','05 38 38','-69 05 42',160000,1860,'The most active star-forming region known in the Local Group, in the Large Magellanic Cloud','NGC 2070'],
+ ['Helix Nebula','planetary','22 29 38.55','-20 50 13.6',650,5.7,'One of the closest planetary nebulae, the cast-off outer layers of a dying Sun-like star, nicknamed the Eye of God','NGC 7293'],
+ ['Horsehead Nebula','dark','05 40 59.0','-02 27 30',1375,7,'A dark cloud of dust shaped like a horse\'s head, seen against glowing gas near Orion\'s belt','Barnard 33'],
+ ['Rosette Nebula','nebula','06 33 45','+04 59 54',5200,130,'A big rose-shaped cloud of glowing gas around a young star cluster in Monoceros','NGC 2237'],
+ ['North America Nebula','nebula','20 59 17.1','+44 31 44',2590,90,'A glowing cloud in Cygnus shaped like the continent of North America','NGC 7000'],
+ ['Veil Nebula','remnant','20 45 38.0','+30 42 30',2400,110,'The wispy remains of a star that exploded 10,000 to 20,000 years ago, in Cygnus','NGC 6960 and 6992'],
+ ["Cat's Eye Nebula",'planetary','17 58 33.4','+66 37 59.5',3300,0,'A planetary nebula with an intricate structure of shells and jets, one of the most detailed ever photographed','NGC 6543'],
+ ['Double Cluster','open','02 20 00','+57 08 00',7500,0,'Two bright open clusters side by side in Perseus, visible by eye from dark places','NGC 869 and 884'],
+ ['Hyades','open','04 27 00','+15 52 00',153,20,'The nearest open star cluster, the V-shaped face of Taurus the bull','Melotte 25'],
+ ['47 Tucanae','cluster','00 24 05.5','-72 04 53',14500,120,'The second brightest globular cluster in the sky, next to the Small Magellanic Cloud','NGC 104'],
+ ['Centaurus A','fargalaxy','13 25 27.6','-43 01 09',12000000,123100,'A giant elliptical galaxy crossed by a dark lane of dust, with jets from its central black hole; one of the brightest radio sources in the sky','NGC 5128']
+].map(([name,kind,ra,dec,ly,size,note,cat])=>{const g=eqToGal(hms(ra),dms(dec)),k=ly/1000;
+ return{name,kind,ly,size,note,cat:cat||({'Omega Centauri':'NGC 5139'})[name],minor:!!cat,far:ly>5e6,galKind:kind,kind:'gal',m:{'Crab Nebula':1,'Orion Nebula':42,'Andromeda Galaxy':31,'Triangulum Galaxy':33}[name],l:((Math.atan2(g[1],g[0])/DEG)+360)%360,b:Math.asin(g[2])/DEG,h:[g[0]*k,g[1]*k,g[2]*k]}});
 // The Messier catalogue (Charles Messier, 1774-1781): number, common name, type, distance in ly (middle of the range given),
 // RA (hours), Dec (degrees), group. From Wikipedia's "List of Messier objects", December 2026.
 const MESSIER=[[1, "Crab Nebula", "Supernova remnant", 6500, 5.57553, 22.0145, "nebula"],
@@ -1011,13 +1031,13 @@ function spiralTex(col){const c=document.createElement('canvas');c.width=c.heigh
  for(let arm=0;arm<2;arm++)for(let k=0;k<700;k++){const t=rnd()*3.2,r=14*Math.exp(0.6*t);if(r>118)continue;const a=t+arm*Math.PI+(rnd()-0.5)*0.5;
   g.globalAlpha=0.18*(1-r/125);g.fillRect(128+r*Math.cos(a),128+r*Math.sin(a),2,2)}
  return new THREE.CanvasTexture(c)}
-const GCOL={hole:'#ffcf6b',nebula:'#ff8fb0',cluster:'#ffe4a8',satellite:'#bcd0ff',galaxy:'#d7c7ff'};
-for(const o of GAL){o.v=G3(o.h);o.color=GCOL[o.galKind];
- o.sprite=glow(o.color,{galaxy:.045,satellite:.035,hole:.04}[o.galKind]||.026);o.sprite.position.copy(o.v);gScene.add(o.sprite);
+const GCOL={hole:'#ffcf6b',nebula:'#ff8fb0',lmc:'#ff8fb0',remnant:'#ff8fb0',dark:'#c9a58f',planetary:'#8fffe0',cluster:'#ffe4a8',open:'#9fd0ff',satellite:'#bcd0ff',galaxy:'#d7c7ff',fargalaxy:'#d7c7ff'};
+for(const o of GAL){o.v=o.far?SUNG.clone().add(G3(o.h).sub(SUNG).setLength(3800)):G3(o.h);o.color=GCOL[o.galKind];
+ o.sprite=glow(o.color,o.minor?(o.far?.024:.018):{galaxy:.045,satellite:.035,hole:.04}[o.galKind]||.026);o.sprite.position.copy(o.v);gScene.add(o.sprite);
  if(o.galKind==='galaxy'&&o.size>50000){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:spiralTex(o.color),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
   m.scale.setScalar(o.size/1000);m.position.copy(o.v);m.rotation.set(o.name[0]==='A'?1.25:0.95,0.4,o.name[0]==='A'?0.65:-0.3);gScene.add(m)}
- else if(o.size>5000){const b=glow(o.color,1);b.material.sizeAttenuation=true;b.material.opacity=0.4;b.scale.setScalar(o.size/1000);b.position.copy(o.v);gScene.add(b)}
- o.label=mkLabel(o.name,'star'+(['hole','galaxy'].includes(o.galKind)||o.size>15000?'':' dim'),galLabelsEl)}
+ else if(o.size>5000&&!o.far){const b=glow(o.color,1);b.material.sizeAttenuation=true;b.material.opacity=0.4;b.scale.setScalar(o.size/1000);b.position.copy(o.v);gScene.add(b)}
+ o.label=mkLabel(o.name,'star'+(!o.minor&&(['hole','galaxy'].includes(o.galKind)||o.size>15000)?'':' dim'),galLabelsEl)}
 // labels: the most important first, so they win when two overlap
 const galOrder=['Galactic centre','Andromeda Galaxy','Large Magellanic Cloud','Small Magellanic Cloud','Triangulum Galaxy','Sagittarius Dwarf','Omega Centauri','Orion Nebula','Crab Nebula','Eta Carinae'].map(n=>GAL.find(o=>o.name===n));
 GAL.forEach(o=>{if(!galOrder.includes(o))galOrder.push(o)});
@@ -1033,8 +1053,9 @@ function drawGalLabels(w,h){const boxes=[],box=(x,y,t)=>[x+8,y,t.length*7.2],hit
  const far=camera.position.distanceTo(controls.target)>500;GAL[0].label.textContent=far?'Milky Way':'Galactic centre';
  const sp=place(gSunLabel,gSun.position,w,h,!far);if(sp)boxes.push(box(sp[0],sp[1],gSunLabel.textContent));
  if(sel){const p=place(sel.label,sel.v,w,h,true);if(p)boxes.push(box(p[0],p[1],sel.name))}
- for(const o of galOrder){const p=place(o.label,o.v,w,h,!(far&&(o.galKind==='nebula'||o.galKind==='cluster')));o.sx=p?p[0]:null;o.sy=p?p[1]:null;o.label.classList.toggle('sel',o===sel);
-  if(p&&o!==sel){const bx=box(p[0],p[1],o.name);if(!galShow.labels||hit(...bx))o.label.style.display='none';else boxes.push(bx)}}
+ for(const o of galOrder){const p=place(o.label,o.v,w,h,o.minor?(o.far?far:!far)||o===sel:!(far&&(o.galKind==='nebula'||o.galKind==='cluster')));o.sx=p?p[0]:null;o.sy=p?p[1]:null;o.label.classList.toggle('sel',o===sel);
+  // the extra (non-Messier) objects are labelled only close up, like the Messier objects
+  if(p&&o!==sel){const bx=box(p[0],p[1],o.name),near=!o.minor||o.far||camera.position.distanceTo(o.v)<(o.ly>1e5?70:30);if(!galShow.labels||!near||hit(...bx))o.label.style.display='none';else boxes.push(bx)}}
  // Messier labels only close up (or, for the far galaxies, when zoomed out to the Local Group), so the view stays clean
  for(const m of MESS){const p=place(m.label,m.v,w,h,galShow.messier);m.sx=p?p[0]:null;m.sy=p?p[1]:null;m.label.classList.toggle('sel',m===sel);
   if(p&&m!==sel){const near=m.far?far:camera.position.distanceTo(m.v)<(m.ly>1e6?600:30),bx=box(p[0],p[1],m.name);if(!galShow.labels||!near||hit(...bx))m.label.style.display='none';else boxes.push(bx)}}
@@ -1047,8 +1068,8 @@ $('gSun').onclick=sunView;$('gMW').onclick=galHome;$('gLG').onclick=lgView;
 $('gLabels').onclick=e=>{galShow.labels=!galShow.labels;e.currentTarget.setAttribute('aria-pressed',galShow.labels)};
 $('gMess').onclick=e=>{galShow.messier=!galShow.messier;messG.visible=galShow.messier;e.currentTarget.setAttribute('aria-pressed',galShow.messier)};
 $('gArms').onclick=e=>{galShow.arms=!galShow.arms;MW.visible=galShow.arms;e.currentTarget.setAttribute('aria-pressed',galShow.arms)};
-const fmtLy=ly=>ly<1e6?Math.round(ly).toLocaleString()+' ly':f2(ly/1e6,2)+' million ly';
-const GKIND={hole:'Black hole at the centre of the Milky Way',nebula:'Nebula in the Milky Way',cluster:'Globular star cluster',satellite:'Dwarf galaxy orbiting the Milky Way',galaxy:'Galaxy in the Local Group'};
+const mly=ly=>(ly/1e6).toLocaleString(undefined,{maximumFractionDigits:2}),fmtLy=ly=>ly<1e6?Math.round(ly).toLocaleString()+' ly':mly(ly)+' million ly';
+const GKIND={hole:'Black hole at the centre of the Milky Way',nebula:'Nebula in the Milky Way',lmc:'Nebula in the Large Magellanic Cloud',remnant:'Supernova remnant',dark:'Dark nebula',planetary:'Planetary nebula',cluster:'Globular star cluster',open:'Open star cluster',satellite:'Dwarf galaxy orbiting the Milky Way',galaxy:'Galaxy in the Local Group',fargalaxy:'Galaxy beyond the Local Group'};
 function galInfo(){
  if(!sel)return`<h2>The Milky Way</h2><div class="kind">Our galaxy and its neighbours</div>
   <p class="src">The Sun is 26,700 light-years from the centre, on the Orion Spur, and goes round once every 230 million years.</p>
@@ -1060,11 +1081,12 @@ function galInfo(){
   <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   <p class="src">Real position: direction and distance from Wikipedia's List of Messier objects (the middle of the range of distances it gives).</p>
   <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="clr">Clear</button></div>`}
- const o=sel,rows=[['Distance',fmtLy(o.ly)],['Its light left',o.ly<1e6?Math.round(o.ly).toLocaleString()+' years ago':f2(o.ly/1e6,2)+' million years ago'],
+ const o=sel,rows=[['Distance',fmtLy(o.ly)],['Its light left',o.ly<1e6?Math.round(o.ly).toLocaleString()+' years ago':mly(o.ly)+' million years ago'],
   o.size?['Size across',Math.round(o.size).toLocaleString()+' ly']:null,['Galactic longitude',f2(o.l,1)+'°'],['Galactic latitude',f2(o.b,1)+'°']].filter(Boolean);
- return`<h2>${o.name}</h2><div class="kind">${GKIND[o.galKind]}${o.m?' · M'+o.m:''}</div><p class="src" style="color:var(--ink)">${o.note}.</p>
+ return`<h2>${o.name}</h2><div class="kind">${GKIND[o.galKind]}${o.m?' · M'+o.m:''}${o.cat?' · '+o.cat:''}</div><p class="src" style="color:var(--ink)">${o.note}.</p>
+ ${o.far?`<p class="src" style="color:var(--ink)">Drawn just outside the Local Group, in its true direction. It is really about ${Math.round(o.ly/1e6)} million light-years away.</p>`:''}
  <dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
- <p class="src">Real position: direction from its catalogue position, distance from ${o.name==='Galactic centre'?'the GRAVITY instrument (2019)':o.galKind==='galaxy'||o.galKind==='satellite'?'Wikipedia\'s List of nearest galaxies':'published measurements'}.${o.galKind==='galaxy'&&o.size>50000?' Its drawn shape and tilt are only illustrative.':''}</p>
+ <p class="src">Real position: direction from its catalogue position, distance from ${o.name==='Galactic centre'?'the GRAVITY instrument (2019)':o.minor?'its Wikipedia article':o.galKind==='galaxy'||o.galKind==='satellite'?'Wikipedia\'s List of nearest galaxies':'published measurements'}.${o.galKind==='galaxy'&&o.size>50000?' Its drawn shape and tilt are only illustrative.':''}</p>
  <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="clr">Clear</button></div>`}
 const galNote='Our galaxy seen from outside, with the Sun marked, and the nearest galaxies at their real positions. The spiral arms are an illustration. Drag to rotate, scroll to zoom, click a name for details.';
 // probes' future: an inset in the stars view. In 150 years they travel only a few hundred AU, far too small to see at the
@@ -1117,6 +1139,61 @@ function pick(ev){const r=renderer.domElement.getBoundingClientRect(),x=ev.clien
 let down=null;renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 renderer.domElement.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){const b=pick(e);sel=b;if(!b){follow=null;controls.target.set(0,0,0)}else if(follow)follow=b;info()}down=null});
 renderer.domElement.addEventListener('dblclick',e=>{const b=pick(e);if(b){sel=b;follow=b;info()}});
+// ---- search: find any object, switch to its view, fly to it and ring it for a few seconds
+const BTN={planet:'tPlanets',dwarf:'tDwarfs',comet:'tComets',asteroid:'tAst',probe:'tProbes',telescope:'tScopes',moon:'tMoons'};
+const ALIAS={'James Webb Space Telescope':['JWST','Webb'],'Nancy Grace Roman Space Telescope':['Roman'],'Galactic centre':['Milky Way','Sagittarius A*','Galactic center'],
+ M16:['Pillars of Creation'],M45:['Seven Sisters'],M44:['Praesepe'],M31:['Andromeda'],'Andromeda Galaxy':['M31'],M8:['Lagoon'],M57:['Ring'],'Carina Nebula':['Great Nebula in Carina'],'Double Cluster':['h and Chi Persei']};
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\bmessier\s*/g,'m').replace(/\bngc\s*/g,'ngc').replace(/[^a-z0-9*]+/g,' ').trim();
+function searchItems(){const it=[],add=(name,kind,mode,o,alt=[])=>it.push({name,kind,mode,o,keys:[name,...alt,...(ALIAS[name]||[])].filter(Boolean).map(norm)});
+ add('Sun','Our star','solar','sun');
+ for(const b of BODIES)add(b.name,b.kind==='planet'?'Planet':b.kind==='dwarf'?'Dwarf planet':b.kind==='comet'?'Comet':'Asteroid','solar',b,[b.full]);
+ for(const m of MOONS)add(m.name,'Moon of '+m.parent,'solar',m);
+ for(const c of CRAFT)add(c.name,c.kind==='probe'?'Spacecraft':'Space telescope','solar',c);
+ for(const st of STARS)add(st.name,'Star, '+f2(st.ly,1)+' ly','stars',st,[st.aka]);
+ for(const o of GAL)add(o.name,GKIND[o.galKind].replace(/ at the centre.*/,''),'galaxy',o,[o.m&&'M'+o.m,o.cat,...(o.cat||'').split(' and ').slice(1).map(x=>'NGC '+x)]);
+ for(const m of MESS)add(m.full?m.name+' · '+m.full:m.name,m.type,'galaxy',m,[m.name,m.full,...(ALIAS[m.name]||[])]);
+ return it}
+// best first: whole name, then names starting with it, then a word starting with it, then anywhere in a name
+function search(q){const n=norm(q);if(!n)return[];const out=[];
+ for(const e of searchItems()){let r=9;for(const k of e.keys){const s=k===n?0:k.startsWith(n)?1:(' '+k).includes(' '+n)?2:n.length>2&&k.replace(/ /g,'').includes(n.replace(/ /g,''))?3:9;if(s<r)r=s}
+  if(r<9)out.push([r,e])}
+ return out.sort((a,b)=>a[0]-b[0]||a[1].name.length-b[1].name.length).slice(0,8).map(x=>x[1])}
+let fly=null,hl=null;
+const ringTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.strokeStyle='#ffb547';g.lineWidth=7;g.beginPath();g.arc(64,64,54,0,Math.PI*2);g.stroke();return new THREE.CanvasTexture(c)})();
+const hlRing=new THREE.Sprite(new THREE.SpriteMaterial({map:ringTex,sizeAttenuation:false,depthWrite:false,depthTest:false,transparent:true}));hlRing.renderOrder=20;hlRing.visible=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function goTo(e){const o=e.o;setMode(e.mode);fly=null;hl=null;hlRing.visible=false;
+ if(o==='sun'){sel=null;follow=null;info();fly={get:()=>new THREE.Vector3(),dist:trueScale?60:30,o:null};startFly();return}
+ if(e.mode==='solar'){const turnOn=k=>{if(!show[k]){show[k]=true;$(BTN[k]).setAttribute('aria-pressed',true)}};turnOn(o.kind);if(o.host)turnOn(o.host.kind);
+  if(o.d&&!craftState(o,jd)){const end=o.t0+o.d[o.d.length-1];setJD(jd<o.t0?o.t0+1:end-1)}
+  update()}
+ if(e.mode==='galaxy'&&o.mes&&!galShow.messier)$('gMess').click();
+ sel=o;follow=null;info();
+ const dist=e.mode==='solar'?(o.kind==='moon'?o.sys.R*1.6:o.sys?o.sys.R*3.2:o.kind==='telescope'?1.6:o.kind==='planet'?3:5)
+  :e.mode==='stars'?30:o.far?260:o.mes&&o.ly>1e6?120:['galaxy','satellite'].includes(o.galKind)?Math.max(20,o.size/1000*2.5):o.galKind==='hole'?25:o.ly>1e5?60:Math.max(1.5,Math.min(12,o.ly/1000*2.5));
+ fly={get:()=>o.v,dist,o};startFly()}
+function startFly(){fly.t=reduce?1:0;fly.t0=controls.target.clone();fly.d0=camera.position.distanceTo(controls.target);
+ fly.dir=camera.position.clone().sub(controls.target).normalize();if(fly.dir.lengthSq()<0.5)fly.dir.set(0,0.6,0.8).normalize();camera.up.set(0,1,0)}
+function stepFly(dt){fly.t=Math.min(1,fly.t+dt/1.2);const s=fly.t<.5?4*fly.t**3:1-(-2*fly.t+2)**3/2,v=fly.get();if(!v){fly=null;return}
+ controls.target.lerpVectors(fly.t0,v,s);camera.position.copy(controls.target).addScaledVector(fly.dir,fly.d0*Math.pow(fly.dist/fly.d0,s));
+ if(fly.t>=1){if(fly.o){follow=fly.o;hl={o:fly.o,t:performance.now()};MODES[mode].scene.add(hlRing);info()}fly=null}}
+function drawHl(now){if(!hl||hl.o!==sel||!hl.o.v||mode!==MODES_OF(hl.o)){hlRing.visible=false;hl=null;return}
+ const el=(now-hl.t)/1000;if(el>3.2){hlRing.visible=false;hl=null;return}const ph=el%1.6/1.6;
+ hlRing.visible=true;hlRing.position.copy(hl.o.v);hlRing.scale.setScalar(0.03+0.07*ph);hlRing.material.opacity=1-ph}
+const MODES_OF=o=>o.kind==='star'?'stars':o.kind==='gal'?'galaxy':'solar';
+controls.addEventListener('start',()=>{fly=null});
+{const q=$('q'),ul=$('qList');let res=[],act=0;
+ const close=()=>{ul.hidden=true;q.setAttribute('aria-expanded','false')};
+ const render=()=>{res=search(q.value);act=0;if(!q.value.trim()){close();return}
+  ul.innerHTML=res.length?res.map((e,k)=>`<li role="option" id="qo${k}" aria-selected="${k===act}"><b>${e.name.replace(/</g,'&lt;')}</b><span>${e.kind}</span></li>`).join(''):'<li class="none">Nothing found</li>';
+  ul.hidden=false;q.setAttribute('aria-expanded','true');q.setAttribute('aria-activedescendant',res.length?'qo0':'')};
+ const mark=()=>{[...ul.children].forEach((li,k)=>li.setAttribute('aria-selected',k===act));q.setAttribute('aria-activedescendant','qo'+act);const li=ul.children[act];if(li)li.scrollIntoView({block:'nearest'})};
+ const choose=k=>{const e=res[k];if(!e)return;q.value=e.name.split(' · ').pop();close();q.blur();goTo(e)};
+ q.addEventListener('input',render);q.addEventListener('focus',()=>{if(q.value.trim())render()});q.addEventListener('blur',()=>setTimeout(close,150));
+ q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!res.length)return;act=(act+(e.key==='ArrowDown'?1:res.length-1))%res.length;mark();e.preventDefault()}
+  else if(e.key==='Enter'){if(ul.hidden)render();choose(act);e.preventDefault()}else if(e.key==='Escape'){close();q.blur()}});
+ ul.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(!li||li.classList.contains('none'))return;e.preventDefault();choose([...ul.children].indexOf(li))});
+ document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();q.focus();q.select()}})}
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(stage);
 const tmp=new THREE.Vector3();
@@ -1125,6 +1202,7 @@ function place(el,v,w,h,vis){if(!vis){el.style.display='none';return null}tmp.co
 let last=performance.now(),folBody=null,folPrev=null;
 function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
  if(play){setJD(jd+play*dt*Number($('spd').value));if(jd<=toJD(Date.UTC(1600,0,1))||jd>=toJD(Date.UTC(2400,11,31)))setPlay(0)}
+ if(fly)stepFly(dt);drawHl(now);
  if(follow!==folBody){folBody=follow;folPrev=null}
  if(follow&&follow.v){const v=follow.v;
   if(!folPrev){const d=v.clone().sub(controls.target);controls.target.add(d);camera.position.add(d)}
