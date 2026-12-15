@@ -57,7 +57,7 @@ input[type=time]{font-size:16px;color-scheme:dark}
 .side h2{margin:0 0 2px;font-size:22px;font-weight:600;line-height:1.1}
 .kind{color:var(--dim);font-size:14px;margin-bottom:10px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0 0 10px;font-size:14px}
-dt{color:var(--dim)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+dt{color:var(--dim)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}dd small{display:block;white-space:normal;color:var(--dim);font-size:12px;line-height:1.35}
 .src{font-size:13px;color:var(--dim);margin:0 0 12px}
 .tg{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:12px}
 .bar{position:absolute;left:50%;bottom:clamp(10px,2vw,22px);transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;backdrop-filter:blur(8px);max-width:calc(100% - 20px)}
@@ -252,6 +252,15 @@ const BELT=(()=>{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,out=[],
   out.push({a,e,i:i*DEG,om:r()*2*Math.PI,w:r()*2*Math.PI,M0:r()*360,n:KDEG/Math.pow(a,1.5)})}
  for(let k=0;k<500;k++){const a=5.2+0.12*(r()-0.5),e=0.12*r(),i=30*Math.abs(r()-r()),om=r()*360,w=r()*360,off=(k%5<3?60:-60)+28*(r()-r());
   out.push({a,e,i:i*DEG,om:om*DEG,w:w*DEG,M0:JUP_L0+off-om-w,n:JUP_N,trojan:true})}return out})();
+// Estimated diameters in km (NASA/JPL fact sheets; planets equatorial). A note marks rough or uneven shapes.
+const SIZE={Mercury:[4879],Venus:[12104],Earth:[12756],Mars:[6792],Jupiter:[142984],Saturn:[120536,'not counting the rings'],Uranus:[51118],Neptune:[49528],
+ Ceres:[939],Pluto:[2377],Haumea:[1600,'average; egg-shaped, about 2,100 km long'],Makemake:[1430],Eris:[2326],
+ Halley:[11,'nucleus, 15 by 8 km'],Encke:[4.8,'nucleus'],'Pons-Brooks':[30,'nucleus, rough estimate'],'Tempel-Tuttle':[3.6,'nucleus'],'Churyumov-Gerasimenko':[4,'nucleus; two lobes, 4.1 km long'],
+ 'Swift-Tuttle':[26,'nucleus'],'Hale-Bopp':[60,'nucleus, rough estimate'],Hyakutake:[4.8,'nucleus'],NEOWISE:[5,'nucleus, rough estimate'],
+ Moon:[3475],Phobos:[22,'average; 27 km long'],Deimos:[12,'average'],Io:[3643],Europa:[3122],Ganymede:[5268],Callisto:[4821],Mimas:[396],Enceladus:[504],Tethys:[1062],Dione:[1123],Rhea:[1527],
+ Titan:[5150],Hyperion:[270,'average; sponge-like, 360 km long'],Iapetus:[1469],Miranda:[472],Ariel:[1158],Umbriel:[1169],Titania:[1577],Oberon:[1523],Triton:[2707],Nereid:[357],Charon:[1212]};
+function sizeText(name,km){const z=SIZE[name]||(km!=null?[km]:null);if(!z)return null;const d=z[0];
+ const t=(d<1?Math.round(d*1000)+' m':d<10?(Math.round(d*10)/10)+' km':Math.round(d).toLocaleString('en-US')+' km');return (z[1]&&!/^not/.test(z[1])?'about ':'')+t+(z[1]?'<small>'+z[1][0].toUpperCase()+z[1].slice(1)+'</small>':'')}
 const BODIES=[...PLANETS.map(([name,color,el0,el1])=>({name,kind:'planet',color,el0,el1})),
  ...SMALL.map(([name,kind,a,e,i,om,w,tp,ep,full])=>({name,kind,a,e,i,om,w,tp,ep,full:full||name,color:kind==='comet'?'#7fd8ff':'#c9b8ff'})),
  ...ASTEROIDS.map(([name,a,e,i,om,w,tp,ep,full,km,note])=>({name,kind:'asteroid',a,e,i,om,w,tp,ep,full,km,note,color:'#e3c58f'}))];
@@ -645,6 +654,7 @@ const SPNAME={A:'white star',F:'yellow-white star',G:'yellow dwarf, like the Sun
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegmentsGeometry.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineGeometry.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineMaterial.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegments2.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/Line2.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -718,6 +728,15 @@ let BG;
 const sun=glow('#ffb547',0.11);scene.add(sun);
 // distance rings in the ecliptic
 const RINGS=[1,5,10,30,50,100],ringObjs=[];
+// the selected body's orbit or path is drawn brighter, whiter and on top of the others; hi() restores it when deselected
+const WHITE=new THREE.Color(1,1,1);
+function hi(l,on){if(!l)return;const m=l.material,u=l.userData;if(!u.base)u.base={c:m.color.clone(),o:m.opacity};if(u.on===on)return;u.on=on;
+ if(on){m.color.copy(u.base.c).lerp(WHITE,0.45);m.opacity=1;l.renderOrder=5}else{m.color.copy(u.base.c);m.opacity=u.base.o;l.renderOrder=0}}
+// plus a 2.5 px wide copy laid over it (fat lines), when the lines add-on loaded; one overlay, moved to whichever line is selected
+let hiLine=null,hiSrc=null;
+function hiGlow(l){if(!THREE.Line2)return;if(!hiLine){hiLine=new THREE.Line2(new THREE.LineGeometry(),new THREE.LineMaterial({linewidth:2.5,transparent:true,opacity:0.85,depthWrite:false}));hiLine.matrixAutoUpdate=false;hiLine.frustumCulled=false;hiLine.renderOrder=6;scene.add(hiLine)}
+ if(l!==hiSrc){hiSrc=l;if(l){const a=l.geometry.attributes.position.array,pts=Array.from(a);if(l.isLineLoop)pts.push(a[0],a[1],a[2]);hiLine.geometry.dispose();hiLine.geometry=new THREE.LineGeometry();hiLine.geometry.setPositions(pts);hiLine.material.color.copy(l.userData.base?l.userData.base.c:l.material.color).lerp(WHITE,0.45)}}
+ hiLine.visible=!!(l&&l.visible&&(!l.parent||l.parent.visible));if(hiLine.visible){l.updateMatrixWorld();hiLine.matrix.copy(l.matrixWorld);hiLine.matrixWorldNeedsUpdate=true;hiLine.material.resolution.set(stage.clientWidth,stage.clientHeight)}}
 function lineFrom(ptsAU,color,op,closed){const g=new THREE.BufferGeometry().setFromPoints(ptsAU.map(T));const m=new THREE.LineBasicMaterial({color,transparent:true,opacity:op,depthWrite:false});return closed?new THREE.LineLoop(g,m):new THREE.Line(g,m)}
 function mkLabel(text,cls,parent){const d=document.createElement('div');d.className='lb '+cls;d.textContent=text;(parent||labelsEl).append(d);return d}
 const ringLabels=RINGS.map(r=>mkLabel(r+' AU','ring'));
@@ -779,12 +798,12 @@ function info(){const el=$('info');let h;
   h=`<h2>The solar system</h2><div class="kind">${BODIES.filter(b=>b.kind==='planet').length} planets, ${BODIES.filter(b=>b.kind==='dwarf').length} dwarf planets, ${BODIES.filter(b=>b.kind==='comet').length} comets, ${ASTEROIDS.length} asteroids, ${MOONS.length} moons${CRAFT.length?`, ${np} probe${np===1?'':'s'}, ${nt} space telescope${nt===1?'':'s'}`:''}</div><p class="src">Click any body for its distance, orbit and next perihelion. Comet tails show when a comet is within 5 AU of the Sun.${CRAFT.length?` Spacecraft show only on dates they were flying, ${CRAFT.filter(c=>c.v).length} of them on this date. Click a probe to see its path.`:''} Click an asteroid to see its orbit.${craftErr?' '+craftErr:''}</p>`}
  else if(sel.kind==='probe'||sel.kind==='telescope'){h=craftInfo(sel)+`<div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===sel}">${follow===sel?'Following':'Follow'}</button><button id="clr">Clear</button></div>`}
  else if(sel.kind==='moon'){const m=sel,p=m.rel,d=Math.hypot(...p),o=moonEl(m,jd);
-  h=`<h2>${m.name}</h2><div class="kind">Moon of ${m.host.name}</div><dl><dt>From ${m.host.name}</dt><dd>${Math.round(d).toLocaleString()} km</dd><dt>Average distance</dt><dd>${Math.round(o.a).toLocaleString()} km</dd><dt>Orbital period</dt><dd>${f2(m.P,m.P<2?2:1)} days</dd>${skyFr&&m.name==='Moon'?`<dt>In your sky</dt><dd>${skyText(p)}</dd>`:''}<dt>Eccentricity</dt><dd>${f2(o.e,3)}</dd>${m.i>90?'<dt>Direction</dt><dd>retrograde</dd>':''}</dl><p class="src">${m.name==='Moon'?'Short lunar series (Meeus), good to about a tenth of a degree.':'JPL Horizons elements for 2027, kept fixed. Good to a few degrees within about ten years of 2027.'} Distances around ${m.host.name} are exaggerated and compressed so the moons are visible.</p>
+  h=`<h2>${m.name}</h2><div class="kind">Moon of ${m.host.name}</div><dl>${sizeText(m.name)?`<dt>Diameter</dt><dd>${sizeText(m.name)}</dd>`:''}<dt>From ${m.host.name}</dt><dd>${Math.round(d).toLocaleString()} km</dd><dt>Average distance</dt><dd>${Math.round(o.a).toLocaleString()} km</dd><dt>Orbital period</dt><dd>${f2(m.P,m.P<2?2:1)} days</dd>${skyFr&&m.name==='Moon'?`<dt>In your sky</dt><dd>${skyText(p)}</dd>`:''}<dt>Eccentricity</dt><dd>${f2(o.e,3)}</dd>${m.i>90?'<dt>Direction</dt><dd>retrograde</dd>':''}</dl><p class="src">${m.name==='Moon'?'Short lunar series (Meeus), good to about a tenth of a degree.':'JPL Horizons elements for 2027, kept fixed. Good to a few degrees within about ten years of 2027.'} Distances around ${m.host.name} are exaggerated and compressed so the moons are visible.</p>
   <div class="tg" style="border:0;padding:0;margin-bottom:12px"><button id="fol" aria-pressed="${follow===m}">${follow===m?'Following':'Follow'}</button><button id="clr">Clear</button></div>`}
  else{const b=sel,p=b.pos,r=Math.hypot(...p),ea=BODIES[2].pos,de=Math.hypot(p[0]-ea[0],p[1]-ea[1],p[2]-ea[2]),o=elems(b,jd);
   const Mdeg=((o.M/DEG)%360+360)%360,next=jd+(360-Mdeg)/o.n,per=Math.pow(o.a,1.5);
-  const kind=b.kind==='planet'?'Planet':b.kind==='dwarf'?'Dwarf planet':b.kind==='asteroid'?'Asteroid '+b.full+', about '+(b.km<1?Math.round(b.km*1000)+' m':Math.round(b.km).toLocaleString()+' km')+' across':'Comet, '+b.full;
-  const rows=[['From the Sun',f2(r)+' AU'],b.name!=='Earth'?['From Earth',f2(de)+' AU']:null,skyFr&&b.name!=='Earth'?['In your sky',skyText([p[0]-ea[0],p[1]-ea[1],p[2]-ea[2]])]:null,['Orbital period',per<2?f2(per*365.25,0)+' days':f2(per,per>100?0:1)+' years'],
+  const kind=b.kind==='planet'?'Planet':b.kind==='dwarf'?'Dwarf planet':b.kind==='asteroid'?'Asteroid '+b.full:'Comet, '+b.full;
+  const rows=[sizeText(b.name,b.km)?['Diameter',sizeText(b.name,b.km)]:null,['From the Sun',f2(r)+' AU'],b.name!=='Earth'?['From Earth',f2(de)+' AU']:null,skyFr&&b.name!=='Earth'?['In your sky',skyText([p[0]-ea[0],p[1]-ea[1],p[2]-ea[2]])]:null,['Orbital period',per<2?f2(per*365.25,0)+' days':f2(per,per>100?0:1)+' years'],
    ['Perihelion',f2(o.a*(1-o.e))+' AU'],['Aphelion',f2(o.a*(1+o.e),o.a>100?0:2)+' AU'],['Eccentricity',f2(o.e,3)],['Inclination',f2(o.i/DEG,1)+'°'],
    b.spin?['Rotation',spinText(b)]:null,b.spin?['Axial tilt',b.spin.known?f2(b.spin.tilt,1)+'°':'not well known']:null,
    ['Next perihelion',Math.abs(next-jd)/365.25>3000?'beyond year 5000':fmtDate(fromJD(next))]].filter(Boolean);
@@ -900,7 +919,7 @@ let lastInfo=0;
 function update(){const yr=new Date(fromJD(jd)).getUTCFullYear();
  for(const b of BODIES){b.pos=posAU(b,jd);const v=T(b.pos);b.sprite.position.copy(v);b.v=v;
   const on=show[b.kind];b.sprite.visible=on;
-  if(b.orbit)b.orbit.visible=on&&(b.kind==='asteroid'?b===sel:show.orbits);
+  if(b.orbit)b.orbit.visible=on&&(b===sel||(b.kind!=='asteroid'&&show.orbits));
   if(b.tail){const r=Math.hypot(...b.pos),L=r<5?Math.min(1.2,0.6/r):0;const u=b.pos.map(x=>x/r),end=T(b.pos.map((x,k)=>x+u[k]*L*(trueScale?1:Math.sqrt(r))));
    b.tail.geometry.setFromPoints([v,end]);b.tail.visible=on&&L>0}}
  for(const sy of systems){const h=sy.host;sy.grp.position.copy(h.v);for(const m of sy.ms){m.rel=moonKm(m,jd);m.v=h.v.clone().add(mOff(m.rel,sy));m.sprite.position.copy(m.v).sub(h.v)}}
@@ -1211,12 +1230,12 @@ function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
    for(const q of [camera.position,controls.target]){q.sub(folPrev).applyAxisAngle(Yup,da).add(v)}}
   folPrev=v.clone()}
  drawSpin(dt);
- controls.update();renderer.render(MODES[mode].scene,camera);
+ controls.update();if(mode==='solar')hiGlow(sel&&(sel.orbit||sel.path)||null);renderer.render(MODES[mode].scene,camera);
  const w=stage.clientWidth,h=stage.clientHeight;
  if(mode!=='solar'){MODES[mode].draw(w,h);requestAnimationFrame(frame);return}
- for(const b of BODIES){if(b.kind==='asteroid'){if(b.orbit)b.orbit.visible=show.asteroid&&b===sel;continue}const p=place(b.label,b.v,w,h,show[b.kind]);b.sx=p?p[0]:null;b.sy=p?p[1]:null;if(p&&!show.labels&&b!==sel)b.label.style.display='none';b.label.classList.toggle('sel',b===sel)}
+ for(const b of BODIES){hi(b.orbit,b===sel);if(b.kind==='asteroid'){if(b.orbit)b.orbit.visible=show.asteroid&&b===sel;continue}if(b.orbit)b.orbit.visible=show[b.kind]&&(show.orbits||b===sel);const p=place(b.label,b.v,w,h,show[b.kind]);b.sx=p?p[0]:null;b.sy=p?p[1]:null;if(p&&!show.labels&&b!==sel)b.label.style.display='none';b.label.classList.toggle('sel',b===sel)}
  for(const sy of systems){const d=camera.position.distanceTo(sy.host.v),on=show.moon&&show[sy.host.kind]&&d<sy.R*12;sy.grp.visible=on;
-  for(const m of sy.ms){m.orbit.visible=show.orbits;const p=place(m.label,m.v,w,h,on);m.sx=p?p[0]:null;m.sy=p?p[1]:null;if(p&&(!show.labels||d>sy.R*6)&&m!==sel)m.label.style.display='none';m.label.classList.toggle('sel',m===sel)}}
+  for(const m of sy.ms){m.orbit.visible=show.orbits||m===sel;hi(m.orbit,m===sel);const p=place(m.label,m.v,w,h,on);m.sx=p?p[0]:null;m.sy=p?p[1]:null;if(p&&(!show.labels||d>sy.R*6)&&m!==sel)m.label.style.display='none';m.label.classList.toggle('sel',m===sel)}}
  // spacecraft labels give way to planet labels and to each other, so the inner system stays readable; the dot stays
  const boxes=[],hit=(x,y,wd)=>boxes.some(([bx,by,bw])=>Math.abs(y-by)<14&&x<bx+bw&&bx<x+wd),box=(x,y,t)=>[x+8,y,t.length*7];
  const sp=place(sunLabel,sun.position,w,h,show.labels);if(sp)boxes.push(box(sp[0],sp[1],'Sun'));
@@ -1224,7 +1243,7 @@ function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
  // asteroid labels give way like spacecraft labels; the selected one always shows
  for(const b of [...BODIES.filter(b=>b.kind==='asteroid')].sort((x,y)=>(y===sel)-(x===sel)||y.km-x.km)){const p=place(b.label,b.v,w,h,show.asteroid);b.sx=p?p[0]:null;b.sy=p?p[1]:null;
   if(p&&b!==sel){const bx=box(p[0],p[1],b.label.textContent);if(!show.labels||hit(...bx))b.label.style.display='none';else boxes.push(bx)}else if(p)boxes.push(box(p[0],p[1],b.label.textContent));b.label.classList.toggle('sel',b===sel)}
- for(const c of CRAFT){const want=c===sel&&show[c.kind];if(want&&!c.path)buildPath(c);if(c.path)c.path.visible=want;const p=c.v&&place(c.label,c.v,w,h,show[c.kind]);if(!p)c.label.style.display='none';c.sx=p?p[0]:null;c.sy=p?p[1]:null;
+ for(const c of CRAFT){const want=c===sel&&show[c.kind];if(want&&!c.path)buildPath(c);if(c.path){c.path.visible=want;hi(c.path,want)}const p=c.v&&place(c.label,c.v,w,h,show[c.kind]);if(!p)c.label.style.display='none';c.sx=p?p[0]:null;c.sy=p?p[1]:null;
   if(p&&c!==sel){const bx=box(p[0],p[1],c.label.textContent);if(!show.labels||hit(...bx))c.label.style.display='none';else boxes.push(bx)}c.label.classList.toggle('sel',c===sel)}
  if(spinM.visible){spinLabel.textContent='Turns once in '+spinText(follow)+(spinSlow?' (shown slowed)':'');const p=place(spinLabel,follow.v,w,h,true);if(p)spinLabel.style.transform=`translate(${p[0]+34}px,${p[1]+22}px)`}else spinLabel.style.display='none';
  RINGS.forEach((r,k)=>place(ringLabels[k],T([r*Math.SQRT1_2,-r*Math.SQRT1_2,0]),w,h,show.labels&&show.orbits&&(trueScale?r<=100:true)));
